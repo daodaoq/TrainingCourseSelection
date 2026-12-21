@@ -1,7 +1,8 @@
 package cn.xuetu.evaluation.service.impl;
 
+import cn.xuetu.auth.entity.Student;
 import cn.xuetu.auth.mapper.StudentMapper;
-import cn.xuetu.auth.service.AuthService;
+import cn.xuetu.catalog.dto.ClassView;
 import cn.xuetu.catalog.service.CatalogService;
 import cn.xuetu.common.contract.NotificationPublisher;
 import cn.xuetu.common.dto.PageQuery;
@@ -29,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReviewServiceImpl implements ReviewService {
     private final CourseReviewMapper reviews;
     private final StudentMapper students;
-    private final AuthService auth;
     private final CatalogService catalog;
     private final LearningService learning;
     private final EnrollmentService orders;
@@ -47,7 +48,6 @@ public class ReviewServiceImpl implements ReviewService {
     public ReviewServiceImpl(
             CourseReviewMapper reviews,
             StudentMapper students,
-            AuthService auth,
             CatalogService catalog,
             LearningService learning,
             EnrollmentService orders,
@@ -55,7 +55,6 @@ public class ReviewServiceImpl implements ReviewService {
             NotificationPublisher notifications) {
         this.reviews = reviews;
         this.students = students;
-        this.auth = auth;
         this.catalog = catalog;
         this.learning = learning;
         this.orders = orders;
@@ -108,11 +107,15 @@ public class ReviewServiceImpl implements ReviewService {
     private PageResult<PublicReview> publicPage(QueryWrapper<CourseReview> query, PageQuery page) {
         query.eq("status", "PUBLISHED");
         long total = reviews.selectCount(query);
-        if (page.offset() >= total) return PageResult.of(List.of(), total, page);
+        if (page.offset() >= total) {
+            return PageResult.of(List.of(), total, page);
+        }
+        var rows = reviews.selectList(query.orderByDesc("updated_at", "id").last(limit(page)));
+        var names =
+                authorNames(
+                        rows.stream().filter(row -> !Boolean.TRUE.equals(row.anonymous)).toList());
         List<PublicReview> items =
-                reviews.selectList(query.orderByDesc("updated_at", "id").last(limit(page))).stream()
-                        .map(this::publicView)
-                        .toList();
+                rows.stream().map(row -> publicView(row, names.get(row.studentId))).toList();
         return PageResult.of(items, total, page);
     }
 
@@ -136,14 +139,13 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public List<OwnReview> mine(long studentId) {
-        return reviews
-                .selectList(
+        var rows =
+                reviews.selectList(
                         new QueryWrapper<CourseReview>()
                                 .eq("student_id", studentId)
-                                .orderByDesc("updated_at", "id"))
-                .stream()
-                .map(this::ownView)
-                .toList();
+                                .orderByDesc("updated_at", "id"));
+        var classes = classViews(rows);
+        return rows.stream().map(row -> ownView(row, classes.get(row.classId))).toList();
     }
 
     @Override
@@ -151,7 +153,9 @@ public class ReviewServiceImpl implements ReviewService {
     public OwnReview submit(long studentId, long courseId, ReviewRequest request) {
         ReviewRules.validate(request);
         catalog.course(courseId);
-        if (students.lock(studentId) == null) throw ApiException.unauthorized();
+        if (students.lock(studentId) == null) {
+            throw ApiException.unauthorized();
+        }
         LearningView record =
                 learning.list(studentId).stream()
                         .filter(r -> r.id() == request.recordId() && r.courseId() == courseId)
@@ -216,16 +220,32 @@ public class ReviewServiceImpl implements ReviewService {
             String status, Long courseId, String keyword, PageQuery page) {
         QueryWrapper<CourseReview> query = new QueryWrapper<>();
         if (status != null && !status.isBlank()) {
-            if (!ReviewRules.STATUSES.contains(status)) throw ApiException.bad("评价状态无效");
+            if (!ReviewRules.STATUSES.contains(status)) {
+                throw ApiException.bad("评价状态无效");
+            }
             query.eq("status", status);
         }
-        if (courseId != null) query.eq("course_id", courseId);
-        if (keyword != null && !keyword.isBlank()) query.like("comment", keyword.strip());
+        if (courseId != null) {
+            query.eq("course_id", courseId);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            query.like("comment", keyword.strip());
+        }
         long total = reviews.selectCount(query);
-        if (page.offset() >= total) return PageResult.of(List.of(), total, page);
+        if (page.offset() >= total) {
+            return PageResult.of(List.of(), total, page);
+        }
+        var rows = reviews.selectList(query.orderByDesc("updated_at", "id").last(limit(page)));
+        var names = authorNames(rows);
+        var classes = classViews(rows);
         List<AdminReview> items =
-                reviews.selectList(query.orderByDesc("updated_at", "id").last(limit(page))).stream()
-                        .map(this::adminView)
+                rows.stream()
+                        .map(
+                                row ->
+                                        adminView(
+                                                row,
+                                                names.get(row.studentId),
+                                                classes.get(row.classId)))
                         .toList();
         return PageResult.of(items, total, page);
     }
@@ -259,10 +279,13 @@ public class ReviewServiceImpl implements ReviewService {
             long instructorAccountId, long classId, long reviewId, String content) {
         instructors.requireClassForUpdate(instructorAccountId, classId);
         CourseReview review = lockReview(reviewId);
-        if (review.classId != classId) throw ApiException.missing("班级评价不存在");
+        if (review.classId != classId) {
+            throw ApiException.missing("班级评价不存在");
+        }
         requireStatus(review, "PUBLISHED");
-        if (content == null || content.isBlank() || content.length() > 1000)
+        if (content == null || content.isBlank() || content.length() > 1000) {
             throw ApiException.bad("请填写有效讲师回复");
+        }
         review.instructorReply = content.strip();
         review.replyInstructorName = instructors.profile(instructorAccountId).displayName();
         review.repliedAt = LocalDateTime.now();
@@ -288,12 +311,16 @@ public class ReviewServiceImpl implements ReviewService {
 
     private CourseReview lockReview(long id) {
         CourseReview review = reviews.lock(id);
-        if (review == null) throw ApiException.missing("课程评价不存在");
+        if (review == null) {
+            throw ApiException.missing("课程评价不存在");
+        }
         return review;
     }
 
     private void requireStatus(CourseReview review, String status) {
-        if (!status.equals(review.status)) throw ApiException.conflict("当前评价状态不可执行该操作");
+        if (!status.equals(review.status)) {
+            throw ApiException.conflict("当前评价状态不可执行该操作");
+        }
     }
 
     private String limit(PageQuery page) {
@@ -301,10 +328,15 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private PublicReview publicView(CourseReview review) {
-        String author =
+        var names =
                 Boolean.TRUE.equals(review.anonymous)
-                        ? "匿名学员"
-                        : auth.profile(review.studentId).displayName();
+                        ? Map.<Long, String>of()
+                        : authorNames(List.of(review));
+        return publicView(review, names.get(review.studentId));
+    }
+
+    private PublicReview publicView(CourseReview review, String name) {
+        String author = Boolean.TRUE.equals(review.anonymous) ? "匿名学员" : displayName(name);
         return new PublicReview(
                 review.id,
                 author,
@@ -320,7 +352,10 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private OwnReview ownView(CourseReview review) {
-        var training = catalog.classView(review.classId);
+        return ownView(review, catalog.classView(review.classId));
+    }
+
+    private OwnReview ownView(CourseReview review, ClassView training) {
         return new OwnReview(
                 review.id,
                 review.courseId,
@@ -341,7 +376,32 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private AdminReview adminView(CourseReview review) {
-        return new AdminReview(
-                ownView(review), auth.profile(review.studentId).displayName(), review.studentId);
+        return adminView(
+                review,
+                authorNames(List.of(review)).get(review.studentId),
+                catalog.classView(review.classId));
+    }
+
+    private AdminReview adminView(CourseReview review, String name, ClassView training) {
+        return new AdminReview(ownView(review, training), displayName(name), review.studentId);
+    }
+
+    private Map<Long, String> authorNames(List<CourseReview> rows) {
+        var ids = rows.stream().map(row -> row.studentId).distinct().toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return students
+                .selectList(new QueryWrapper<Student>().select("id", "display_name").in("id", ids))
+                .stream()
+                .collect(Collectors.toMap(student -> student.id, student -> student.displayName));
+    }
+
+    private Map<Long, ClassView> classViews(List<CourseReview> rows) {
+        return catalog.classViews(rows.stream().map(row -> row.classId).distinct().toList());
+    }
+
+    private String displayName(String name) {
+        return name == null ? "学员" : name;
     }
 }

@@ -1,9 +1,10 @@
 import { Search, ShieldCheck, ShieldOff } from 'lucide-react'
 import { useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
-import { api, dateTime, message, put } from '../../../shared/api'
+import { dateTime, message, put } from '../../../shared/api'
+import { Pagination } from '../../../shared/Pagination'
 import { LoadState, Modal, PageHeader, useToast } from '../../../shared/ui'
-import { useRequest } from '../../../shared/useRequest'
+import { useAdminRecords } from '../hooks/useAdminRecords'
 interface Account {
   id: number
   username: string
@@ -15,14 +16,11 @@ interface Account {
   createdAt?: string
 }
 export function AdminAccountPage() {
-  const r = useRequest(() => api<Account[]>('/admin/accounts')),
-    [keyword, setKeyword] = useState(''),
+  const r = useAdminRecords<Account>('/admin/accounts/page'),
     [chosen, setChosen] = useState<Account>(),
     [busy, setBusy] = useState(false),
     toast = useToast()
-  const rows = (r.data || []).filter((a) =>
-    (a.username + a.displayName + a.email + a.phone).includes(keyword),
-  )
+  const rows = r.data?.items || []
   async function change() {
     if (!chosen) return
     setBusy(true)
@@ -47,12 +45,12 @@ export function AdminAccountPage() {
         <div className="search-input">
           <Search size={18} />
           <input
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            value={r.keyword}
+            onChange={(e) => r.setKeyword(e.target.value)}
             placeholder="搜索姓名、账号、邮箱或电话…"
           />
         </div>
-        <span className="muted">共 {rows.length} 位学员</span>
+        <span className="muted">共 {r.data?.total || 0} 位学员</span>
       </div>
       <LoadState {...r} retry={r.refresh}>
         <AdminTable
@@ -100,6 +98,14 @@ export function AdminAccountPage() {
             </tr>
           ))}
         </AdminTable>
+        {r.data && (
+          <Pagination
+            page={r.data.page}
+            totalPages={r.data.totalPages}
+            total={r.data.total}
+            onChange={r.setPage}
+          />
+        )}
       </LoadState>
       {chosen && (
         <Modal

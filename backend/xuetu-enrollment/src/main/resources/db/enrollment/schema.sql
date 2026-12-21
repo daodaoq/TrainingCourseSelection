@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS enrollment_order (
   FOREIGN KEY (student_id) REFERENCES student(id),
   FOREIGN KEY (class_id) REFERENCES training_class(id),
   FOREIGN KEY (course_id) REFERENCES course(id),
-  INDEX idx_order_student_course(student_id, course_id, status)
+  INDEX idx_order_student_course(student_id, course_id, status),
+  INDEX idx_order_status_created(status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS order_event (

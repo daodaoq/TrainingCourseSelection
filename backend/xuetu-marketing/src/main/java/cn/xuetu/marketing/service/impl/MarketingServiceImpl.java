@@ -82,14 +82,20 @@ public class MarketingServiceImpl implements MarketingService {
     public CouponView claim(long studentId, long campaignId) {
         students.lock(studentId);
         CouponCampaign campaign = campaigns.lock(campaignId);
-        if (campaign == null) throw ApiException.missing("优惠活动不存在");
+        if (campaign == null) {
+            throw ApiException.missing("优惠活动不存在");
+        }
         StudentCoupon existing =
                 coupons.selectOne(
                         new QueryWrapper<StudentCoupon>()
                                 .eq("student_id", studentId)
                                 .eq("campaign_id", campaignId));
-        if (existing != null) return view(existing);
-        if (!claimable(campaign)) throw ApiException.conflict("优惠活动未开放、已结束或券已领完");
+        if (existing != null) {
+            return view(existing);
+        }
+        if (!claimable(campaign)) {
+            throw ApiException.conflict("优惠活动未开放、已结束或券已领完");
+        }
         StudentCoupon coupon = new StudentCoupon();
         coupon.studentId = studentId;
         coupon.campaignId = campaign.id;
@@ -128,11 +134,16 @@ public class MarketingServiceImpl implements MarketingService {
                 || !request.endAt().isAfter(request.startAt())) {
             throw ApiException.bad("优惠规则或活动时间无效");
         }
-        if (request.courseId() != null) catalog.course(request.courseId());
+        if (request.courseId() != null) {
+            catalog.course(request.courseId());
+        }
         CouponCampaign campaign = id == null ? new CouponCampaign() : campaigns.lock(id);
-        if (campaign == null) throw ApiException.missing("优惠活动不存在");
-        if (id != null && request.totalStock() < campaign.claimedCount)
+        if (campaign == null) {
+            throw ApiException.missing("优惠活动不存在");
+        }
+        if (id != null && request.totalStock() < campaign.claimedCount) {
             throw ApiException.conflict("库存不可低于已领取数量");
+        }
         campaign.title = request.title();
         campaign.description = request.description();
         campaign.discountType = request.discountType();
@@ -162,11 +173,16 @@ public class MarketingServiceImpl implements MarketingService {
     @Override
     @Transactional
     public CampaignView changeStatus(long id, String status) {
-        if (!List.of("ACTIVE", "PAUSED").contains(status)) throw ApiException.bad("活动状态无效");
+        if (!List.of("ACTIVE", "PAUSED").contains(status)) {
+            throw ApiException.bad("活动状态无效");
+        }
         CouponCampaign campaign = campaigns.lock(id);
-        if (campaign == null) throw ApiException.missing("优惠活动不存在");
-        if ("ACTIVE".equals(status) && !campaign.endAt.isAfter(LocalDateTime.now()))
+        if (campaign == null) {
+            throw ApiException.missing("优惠活动不存在");
+        }
+        if ("ACTIVE".equals(status) && !campaign.endAt.isAfter(LocalDateTime.now())) {
             throw ApiException.conflict("活动已过结束日期");
+        }
         campaign.status = status;
         campaign.updatedAt = LocalDateTime.now();
         campaigns.updateById(campaign);

@@ -79,7 +79,9 @@ public class EvaluationTools {
         }
         if (question.contains("我的评价") || question.contains("我的课程评价")) {
             Object result = myReviews();
-            if (!(result instanceof java.util.List<?> list)) return String.valueOf(result);
+            if (!(result instanceof java.util.List<?> list)) {
+                return String.valueOf(result);
+            }
             return list.isEmpty()
                     ? "你还没有提交课程评价。"
                     : "你的课程评价：\n"
@@ -107,7 +109,9 @@ public class EvaluationTools {
                             .filter(c -> question.contains(c.title))
                             .findFirst()
                             .orElse(null);
-            if (matched != null) courseId = matched.id;
+            if (matched != null) {
+                courseId = matched.id;
+            }
         }
         if (courseId == null) {
             return "请告诉我课程名称或课程编号，例如：查看课程 #3 的评价。";
@@ -143,8 +147,12 @@ public class EvaluationTools {
             return result instanceof ReviewEligibility e ? e.reason() : String.valueOf(result);
         }
         Object result = courseRating(courseId);
-        if (!(result instanceof RatingSummary rating)) return String.valueOf(result);
-        if (rating.count() == 0) return "这门课程暂时没有已公开评价。";
+        if (!(result instanceof RatingSummary rating)) {
+            return String.valueOf(result);
+        }
+        if (rating.count() == 0) {
+            return "这门课程暂时没有已公开评价。";
+        }
         return "当前课程评价共 "
                 + rating.count()
                 + " 条，综合评分 "

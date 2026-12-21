@@ -34,7 +34,9 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public List<Notification> list(long student, boolean unread) {
         var q = new QueryWrapper<Notification>().eq("student_id", student);
-        if (unread) q.isNull("read_at");
+        if (unread) {
+            q.isNull("read_at");
+        }
         return mapper.selectList(q.orderByDesc("created_at", "id").last("LIMIT 100"));
     }
 
@@ -48,7 +50,9 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void read(long student, long id) {
         var n = mapper.selectById(id);
-        if (n == null || n.studentId != student) throw ApiException.missing("通知不存在");
+        if (n == null || n.studentId != student) {
+            throw ApiException.missing("通知不存在");
+        }
         if (n.readAt == null) {
             n.readAt = LocalDateTime.now();
             mapper.updateById(n);

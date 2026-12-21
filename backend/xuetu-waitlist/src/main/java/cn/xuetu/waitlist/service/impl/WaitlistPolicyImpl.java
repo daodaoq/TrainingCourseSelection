@@ -62,9 +62,13 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
 
     @Override
     public String reservationRestriction(long student, long classId, int remaining) {
-        if (remaining <= 0) return "该班级学位已满";
+        if (remaining <= 0) {
+            return "该班级学位已满";
+        }
         var queue = eligible(classId);
-        if (queue.size() < remaining) return null;
+        if (queue.size() < remaining) {
+            return null;
+        }
         return queue.stream().limit(remaining).anyMatch(e -> e.studentId == student)
                 ? null
                 : "当前剩余学位优先提供给候补学员";
@@ -74,10 +78,13 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
     public void checkReservation(long student, long classId, int remaining) {
         refresh(classId, remaining);
         var queue = activeLocked(classId);
-        if (remaining <= 0) throw ApiException.conflict("该班级学位已满");
+        if (remaining <= 0) {
+            throw ApiException.conflict("该班级学位已满");
+        }
         if (queue.size() >= remaining
-                && queue.stream().limit(remaining).noneMatch(e -> e.studentId == student))
+                && queue.stream().limit(remaining).noneMatch(e -> e.studentId == student)) {
             throw ApiException.conflict("当前剩余学位优先提供给候补学员");
+        }
     }
 
     @Override
@@ -104,7 +111,9 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
     public void refresh(long classId, int remaining) {
         LocalDateTime now = LocalDateTime.now();
         TrainingClass c = classes.selectById(classId);
-        if (c == null) return;
+        if (c == null) {
+            return;
+        }
         List<WaitlistEntry> active = activeLocked(classId);
         if (!c.startDate.isAfter(LocalDate.now())) {
             for (var e : active) {
@@ -116,7 +125,7 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
             }
             return;
         }
-        for (var e : active)
+        for (var e : active) {
             if ("OFFERED".equals(e.status) && e.expiresAt != null && !e.expiresAt.isAfter(now)) {
                 e.status = "EXPIRED";
                 e.updatedAt = now;
@@ -124,7 +133,8 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
                 notifications.publish(
                         e.studentId, "WAITLIST", "候补领取已过期", c.name + " 的优先领取时间已结束。", "/waitlist");
             }
-        var current = activeLocked(classId);
+        }
+        var current = active.stream().filter(e -> !"EXPIRED".equals(e.status)).toList();
         for (int i = 0; i < current.size(); i++) {
             WaitlistEntry e = current.get(i);
             if (i < remaining && e.status.equals("WAITING")) {
@@ -156,7 +166,9 @@ public class WaitlistPolicyImpl implements WaitlistPolicy {
     @Override
     public void maintain(long classId) {
         var c = classes.lock(classId);
-        if (c != null) refresh(classId, c.capacity - c.taken);
+        if (c != null) {
+            refresh(classId, c.capacity - c.taken);
+        }
     }
 
     @Override

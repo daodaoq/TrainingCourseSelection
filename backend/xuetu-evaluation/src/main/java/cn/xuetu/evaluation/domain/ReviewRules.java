@@ -48,11 +48,15 @@ public final class ReviewRules {
     }
 
     private static void requireNote(String note, String message) {
-        if (note == null || note.isBlank()) throw ApiException.bad(message);
+        if (note == null || note.isBlank()) {
+            throw ApiException.bad(message);
+        }
     }
 
     private static String transition(String current, String expected, String next) {
-        if (!expected.equals(current)) throw ApiException.conflict("当前评价状态不可执行该操作");
+        if (!expected.equals(current)) {
+            throw ApiException.conflict("当前评价状态不可执行该操作");
+        }
         return next;
     }
 }

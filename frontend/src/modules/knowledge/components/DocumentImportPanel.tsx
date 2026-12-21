@@ -41,8 +41,15 @@ export function DocumentImportPanel({
     running = jobs.some((j) => j.status === 'PENDING' || j.status === 'RUNNING')
   useEffect(() => {
     if (!running) return
-    const timer = setInterval(r.refresh, 3000)
-    return () => clearInterval(timer)
+    const refreshVisible = () => {
+      if (!document.hidden) r.refresh()
+    }
+    const timer = setInterval(refreshVisible, 3000)
+    document.addEventListener('visibilitychange', refreshVisible)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshVisible)
+    }
   }, [running, r.refresh])
   useEffect(() => {
     if (!r.data) return
@@ -65,8 +72,12 @@ export function DocumentImportPanel({
         credentials: 'same-origin',
         body,
       })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.message || '文档解析失败')
+      if (!response.ok) {
+        const result = await response.json().catch(() => null)
+        const fallback =
+          response.status === 413 ? '文件超过上传大小限制' : '文档上传失败，请稍后重试'
+        throw new Error(result?.message || fallback)
+      }
       toast('文档已解析，已进入异步索引队列')
       r.refresh()
     } catch (e) {

@@ -1,6 +1,7 @@
 package cn.xuetu.auth.service;
 
 import cn.xuetu.auth.dto.LoginResult;
+import cn.xuetu.auth.dto.SessionAccount;
 import cn.xuetu.auth.dto.StudentProfile;
 
 /** Business service contract. */
@@ -9,7 +10,7 @@ public interface AuthService {
 
     LoginResult login(String username, String password);
 
-    long authenticate(String token);
+    SessionAccount authenticate(String token);
 
     void logout(String token);
 

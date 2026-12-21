@@ -118,7 +118,9 @@ public class OperationsTools {
         if (q.contains("考试") || q.contains("测验") || q.contains("试卷") || q.contains("成绩")) {
             myExams();
             var list = exams.myExams(student);
-            if (list.isEmpty()) return "当前没有已发布的考试。";
+            if (list.isEmpty()) {
+                return "当前没有已发布的考试。";
+            }
             StringBuilder result = new StringBuilder("你的考试安排：\n");
             for (var exam : list) {
                 result.append("- **")
@@ -277,8 +279,9 @@ public class OperationsTools {
     }
 
     private String prepared(Object result) {
-        if (result instanceof Map<?, ?> map && map.containsKey("error"))
+        if (result instanceof Map<?, ?> map && map.containsKey("error")) {
             return String.valueOf(map.get("error"));
+        }
         return "已生成待确认操作，请核对信息并点击确认。";
     }
 

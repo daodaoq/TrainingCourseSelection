@@ -7,119 +7,43 @@ import cn.xuetu.knowledge.dto.KnowledgeHit;
 import cn.xuetu.knowledge.dto.KnowledgeSearch;
 import cn.xuetu.knowledge.dto.KnowledgeStatus;
 import cn.xuetu.knowledge.entity.KnowledgeDocument;
-import cn.xuetu.knowledge.infrastructure.QdrantStore;
+import cn.xuetu.knowledge.infrastructure.KnowledgeDocumentLifecycle;
+import cn.xuetu.knowledge.infrastructure.KnowledgeVectorIndex;
 import cn.xuetu.knowledge.infrastructure.TextChunker;
+import cn.xuetu.knowledge.job.KnowledgeIndexCleanup;
 import cn.xuetu.knowledge.mapper.KnowledgeMapper;
 import cn.xuetu.knowledge.service.EmbeddingService;
 import cn.xuetu.knowledge.service.KnowledgeService;
 import cn.xuetu.knowledge.service.SearchAudit;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HexFormat;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class KnowledgeServiceImpl implements KnowledgeService {
-    private static final Logger log = LoggerFactory.getLogger(KnowledgeService.class);
     private final KnowledgeMapper documents;
+    private final KnowledgeDocumentLifecycle lifecycle;
+    private final KnowledgeVectorIndex index;
+    private final KnowledgeIndexCleanup cleanup;
     private final EmbeddingService embeddings;
-    private final QdrantStore store;
     private final SearchAudit audit;
-    private volatile boolean ready;
 
     public KnowledgeServiceImpl(
             KnowledgeMapper documents,
+            KnowledgeDocumentLifecycle lifecycle,
+            KnowledgeVectorIndex index,
+            KnowledgeIndexCleanup cleanup,
             EmbeddingService embeddings,
-            QdrantStore store,
             SearchAudit audit) {
         this.documents = documents;
+        this.lifecycle = lifecycle;
+        this.index = index;
+        this.cleanup = cleanup;
         this.embeddings = embeddings;
-        this.store = store;
         this.audit = audit;
-    }
-
-    @Bean
-    ApplicationRunner initializeKnowledge() {
-        return args -> {
-            try {
-                ensureIndex();
-            } catch (Exception e) {
-                log.warn(
-                        "Knowledge index unavailable; will retry on retrieval: {}",
-                        e.getClass().getSimpleName());
-            }
-        };
-    }
-
-    private synchronized void ensureIndex() {
-        if (ready) return;
-        store.ensure();
-        for (var d : documents.selectList(null)) indexIfNeeded(d);
-        ready = true;
-    }
-
-    private String fingerprint(KnowledgeDocument d) {
-        try {
-            return HexFormat.of()
-                    .formatHex(
-                            java.security.MessageDigest.getInstance("SHA-256")
-                                    .digest(d.body.getBytes(StandardCharsets.UTF_8)));
-        } catch (java.security.GeneralSecurityException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private String pointId(long id, int index) {
-        return UUID.nameUUIDFromBytes((id + ":" + index).getBytes(StandardCharsets.UTF_8))
-                .toString();
-    }
-
-    private void indexIfNeeded(KnowledgeDocument d) {
-        var pieces = TextChunker.split(d.body);
-        if (pieces.isEmpty()) return;
-        String fingerprint = fingerprint(d);
-        if (store.hasFingerprint(pointId(d.id, 0), fingerprint)
-                && store.hasFingerprint(pointId(d.id, pieces.size() - 1), fingerprint)) return;
-        index(d);
-    }
-
-    private void index(KnowledgeDocument d) {
-        var chunks = TextChunker.split(d.body);
-        String fingerprint = fingerprint(d);
-        var vectors = embeddings.embedAll(chunks);
-        List<Map<String, Object>> points = new ArrayList<>();
-        for (int i = 0; i < chunks.size(); i++) {
-            points.add(
-                    Map.of(
-                            "id",
-                            pointId(d.id, i),
-                            "vector",
-                            vectors.get(i),
-                            "payload",
-                            Map.of(
-                                    "documentId",
-                                    d.id,
-                                    "ownerId",
-                                    d.ownerId,
-                                    "chunk",
-                                    i + 1,
-                                    "text",
-                                    chunks.get(i),
-                                    "fingerprint",
-                                    fingerprint)));
-        }
-        for (int i = 0; i < points.size(); i += 64)
-            store.upsert(points.subList(i, Math.min(i + 64, points.size())));
     }
 
     @Override
@@ -128,21 +52,22 @@ public class KnowledgeServiceImpl implements KnowledgeService {
                 .selectList(
                         new QueryWrapper<KnowledgeDocument>()
                                 .in("owner_id", 0, owner)
+                                .eq("index_state", KnowledgeDocument.READY)
                                 .orderByAsc("owner_id", "id"))
                 .stream()
                 .map(this::view)
                 .toList();
     }
 
-    private KnowledgeDocumentView view(KnowledgeDocument d) {
+    private KnowledgeDocumentView view(KnowledgeDocument document) {
         return new KnowledgeDocumentView(
-                d.id,
-                d.title,
-                d.source,
-                d.body,
-                d.ownerId == 0,
-                TextChunker.split(d.body).size(),
-                d.createdAt);
+                document.id,
+                document.title,
+                document.source,
+                document.body,
+                document.ownerId == 0,
+                TextChunker.split(document.body).size(),
+                document.createdAt);
     }
 
     @Override
@@ -151,42 +76,38 @@ public class KnowledgeServiceImpl implements KnowledgeService {
         return new KnowledgeStatus(
                 embeddings.mode(),
                 embeddings.collection(),
-                ready,
+                index.ready(),
                 list.size(),
                 list.stream().mapToInt(KnowledgeDocumentView::chunks).sum());
     }
 
-    @Transactional
     @Override
     public KnowledgeDocumentView add(long owner, String title, String source, String body) {
+        KnowledgeDocument draft = lifecycle.draft(owner, title, source, body);
         try {
-            ensureIndex();
-            KnowledgeDocument d = new KnowledgeDocument();
-            d.ownerId = owner;
-            d.title = title.strip();
-            d.source = source == null || source.isBlank() ? "个人导入" : source.strip();
-            d.body = body.strip();
-            d.createdAt = LocalDateTime.now();
-            documents.insert(d);
-            index(d);
-            return view(d);
-        } catch (Exception e) {
-            throw unavailable(e);
+            index.put(draft);
+            if (!lifecycle.publish(draft.id)) {
+                throw ApiException.conflict("知识文档状态已变化，请重新导入");
+            }
+            return view(draft);
+        } catch (RuntimeException exception) {
+            if (lifecycle.hide(draft.id, KnowledgeDocument.PENDING)) {
+                cleanup.removeHidden(draft.id);
+            }
+            throw exception;
         }
     }
 
-    @Transactional
     @Override
     public void delete(long owner, long id) {
-        var d = documents.selectById(id);
-        if (d == null || d.ownerId != owner) throw ApiException.missing("个人文档不存在");
-        try {
-            ensureIndex();
-            store.remove(id);
-            documents.deleteById(id);
-        } catch (Exception e) {
-            throw unavailable(e);
+        var document = lifecycle.find(id);
+        if (!published(document) || document.ownerId != owner) {
+            throw ApiException.missing("个人文档不存在");
         }
+        if (!lifecycle.hide(id, KnowledgeDocument.READY)) {
+            throw ApiException.conflict("文档状态已变化");
+        }
+        cleanup.removeHidden(id);
     }
 
     @SuppressWarnings("unchecked")
@@ -194,25 +115,42 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     public KnowledgeSearch search(long owner, String query, int limit) {
         long started = System.nanoTime();
         try {
-            ensureIndex();
             limit = Math.max(1, Math.min(limit, 8));
-            var raw = store.search(embeddings.embed(query), owner, limit + 3);
+            var raw = index.search(owner, query, limit + 3);
             List<KnowledgeHit> hits = new ArrayList<>();
+            var ids =
+                    raw.stream()
+                            .map(point -> (Map<String, Object>) point.get("payload"))
+                            .map(payload -> ((Number) payload.get("documentId")).longValue())
+                            .distinct()
+                            .toList();
+            Map<Long, KnowledgeDocument> matched = new HashMap<>();
+            if (!ids.isEmpty()) {
+                for (var document : documents.selectByIds(ids)) {
+                    matched.put(document.id, document);
+                }
+            }
             for (Map<String, Object> point : raw) {
-                Map<String, Object> p = (Map<String, Object>) point.get("payload");
-                long id = ((Number) p.get("documentId")).longValue();
-                var d = documents.selectById(id);
+                Map<String, Object> payload = (Map<String, Object>) point.get("payload");
+                long id = ((Number) payload.get("documentId")).longValue();
+                var document = matched.get(id);
                 double score = ((Number) point.get("score")).doubleValue();
-                if (d == null || (d.ownerId != 0 && d.ownerId != owner) || score < 0.04) continue;
+                if (!published(document)
+                        || (document.ownerId != 0 && document.ownerId != owner)
+                        || score < 0.04) {
+                    continue;
+                }
                 hits.add(
                         new KnowledgeHit(
                                 id,
-                                d.title,
-                                d.source,
-                                ((Number) p.get("chunk")).intValue(),
+                                document.title,
+                                document.source,
+                                ((Number) payload.get("chunk")).intValue(),
                                 Math.round(score * 10000.0) / 10000.0,
-                                (String) p.get("text")));
-                if (hits.size() >= limit) break;
+                                (String) payload.get("text")));
+                if (hits.size() >= limit) {
+                    break;
+                }
             }
             audit.record(
                     owner,
@@ -222,7 +160,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
                     (System.nanoTime() - started) / 1_000_000,
                     true);
             return new KnowledgeSearch(embeddings.mode(), hits);
-        } catch (Exception e) {
+        } catch (RuntimeException exception) {
             audit.record(
                     owner,
                     query,
@@ -230,40 +168,40 @@ public class KnowledgeServiceImpl implements KnowledgeService {
                     0,
                     (System.nanoTime() - started) / 1_000_000,
                     false);
-            throw unavailable(e);
+            throw exception;
         }
-    }
-
-    private ApiException unavailable(Exception e) {
-        log.warn("Knowledge vector operation failed: {}", e.getClass().getSimpleName());
-        ready = false;
-        return new ApiException(
-                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
-                "知识库向量服务暂不可用，请检查 Qdrant 与 Embedding 配置");
     }
 
     @Override
     public List<KnowledgeChunkView> chunks(long owner, long documentId) {
-        KnowledgeDocument d = documents.selectById(documentId);
-        if (d == null || (d.ownerId != 0 && d.ownerId != owner))
+        KnowledgeDocument document = lifecycle.find(documentId);
+        if (!published(document) || (document.ownerId != 0 && document.ownerId != owner)) {
             throw ApiException.missing("知识文档不存在");
-        var pieces = TextChunker.split(d.body);
+        }
+        var pieces = TextChunker.split(document.body);
         List<KnowledgeChunkView> result = new ArrayList<>();
-        for (int i = 0; i < pieces.size(); i++)
+        for (int i = 0; i < pieces.size(); i++) {
             result.add(new KnowledgeChunkView(i + 1, pieces.get(i).length(), pieces.get(i)));
+        }
         return result;
     }
 
     @Override
     public KnowledgeDocumentView reindex(long owner, long documentId) {
-        KnowledgeDocument d = documents.selectById(documentId);
-        if (d == null || d.ownerId != owner) throw ApiException.missing("文档不存在或不可修改");
-        try {
-            ensureIndex();
-            index(d);
-            return view(d);
-        } catch (Exception e) {
-            throw unavailable(e);
+        KnowledgeDocument document = lifecycle.find(documentId);
+        if (!published(document) || document.ownerId != owner) {
+            throw ApiException.missing("文档不存在或不可修改");
         }
+        index.put(document);
+        if (!published(lifecycle.find(documentId))) {
+            // A concurrent deletion won the database state transition.
+            cleanup.removeHidden(documentId);
+            throw ApiException.missing("文档不存在或不可修改");
+        }
+        return view(document);
+    }
+
+    private boolean published(KnowledgeDocument document) {
+        return document != null && KnowledgeDocument.READY.equals(document.indexState);
     }
 }

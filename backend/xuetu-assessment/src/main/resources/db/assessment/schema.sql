@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS exam_attempt (
  attempt_no INT NOT NULL, status VARCHAR(20) NOT NULL, started_at DATETIME NOT NULL, deadline_at DATETIME NOT NULL,
  submitted_at DATETIME NULL, score INT NULL, passed BOOLEAN NULL,
  FOREIGN KEY(paper_id) REFERENCES exam_paper(id), FOREIGN KEY(student_id) REFERENCES student(id), FOREIGN KEY(record_id) REFERENCES learning_record(id),
- UNIQUE KEY uq_exam_attempt(paper_id,student_id,attempt_no), INDEX idx_attempt_student(student_id,status)
+ UNIQUE KEY uq_exam_attempt(paper_id,student_id,attempt_no), INDEX idx_attempt_student(student_id,status), INDEX idx_attempt_status_deadline(status,deadline_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS exam_answer (

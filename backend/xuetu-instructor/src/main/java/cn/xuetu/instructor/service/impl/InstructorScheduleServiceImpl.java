@@ -34,7 +34,9 @@ public class InstructorScheduleServiceImpl implements InstructorScheduleService 
     @Override
     public String assignedName(long classId) {
         var link = links.lock(classId);
-        if (link == null || link.instructorId == null) return null;
+        if (link == null || link.instructorId == null) {
+            return null;
+        }
         var instructor = instructors.selectById(link.instructorId);
         return instructor == null ? null : instructor.displayName;
     }
@@ -42,7 +44,9 @@ public class InstructorScheduleServiceImpl implements InstructorScheduleService 
     @Override
     public void checkLesson(
             long classId, Long excludedLessonId, LocalDateTime start, LocalDateTime end) {
-        if (classes.lock(classId) == null) throw ApiException.missing("班级不存在");
+        if (classes.lock(classId) == null) {
+            throw ApiException.missing("班级不存在");
+        }
         var ids = new ArrayList<Long>();
         ids.add(classId);
         var link = links.lock(classId);
@@ -62,8 +66,12 @@ public class InstructorScheduleServiceImpl implements InstructorScheduleService 
                         .in("class_id", ids)
                         .lt("start_at", end)
                         .gt("end_at", start);
-        if (excludedLessonId != null) query.ne("id", excludedLessonId);
-        if (lessons.selectCount(query) > 0) throw ApiException.conflict("该班级或讲师已有重叠课时，请调整授课时间");
+        if (excludedLessonId != null) {
+            query.ne("id", excludedLessonId);
+        }
+        if (lessons.selectCount(query) > 0) {
+            throw ApiException.conflict("该班级或讲师已有重叠课时，请调整授课时间");
+        }
     }
 
     @Override
@@ -77,7 +85,9 @@ public class InstructorScheduleServiceImpl implements InstructorScheduleService 
                         .stream()
                         .map(x -> x.classId)
                         .toList();
-        if (otherClassIds.isEmpty()) return;
+        if (otherClassIds.isEmpty()) {
+            return;
+        }
         for (Lesson lesson :
                 lessons.selectList(new QueryWrapper<Lesson>().eq("class_id", classId))) {
             if (lessons.selectCount(

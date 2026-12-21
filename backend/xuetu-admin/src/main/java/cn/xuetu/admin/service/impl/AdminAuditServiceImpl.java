@@ -47,9 +47,13 @@ public class AdminAuditServiceImpl implements AdminAuditService {
                                     .or()
                                     .like("request_id", keyword));
         }
-        if (method != null && !method.isBlank()) filter.eq("method", method);
+        if (method != null && !method.isBlank()) {
+            filter.eq("method", method);
+        }
         long total = mapper.selectCount(filter);
-        if (page.offset() >= total) return PageResult.of(java.util.List.of(), total, page);
+        if (page.offset() >= total) {
+            return PageResult.of(java.util.List.of(), total, page);
+        }
         var entries =
                 mapper.selectList(
                         filter.orderByDesc("created_at", "id")

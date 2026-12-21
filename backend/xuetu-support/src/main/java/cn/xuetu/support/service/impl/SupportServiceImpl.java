@@ -103,7 +103,9 @@ public class SupportServiceImpl implements SupportService {
     @Override
     public List<TicketView> adminTickets(String status) {
         var q = new QueryWrapper<Ticket>();
-        if (status != null && !status.isBlank()) q.eq("status", status);
+        if (status != null && !status.isBlank()) {
+            q.eq("status", status);
+        }
         return tickets.selectList(q.orderByDesc("updated_at", "id")).stream()
                 .map(this::view)
                 .toList();
@@ -146,9 +148,12 @@ public class SupportServiceImpl implements SupportService {
     public TicketView createTicket(
             long student, String title, String category, String content, Long orderId) {
         students.lock(student);
-        if (orderId != null) orders.detail(student, orderId);
-        if (!List.of("课程咨询", "报名订单", "教学服务", "账户问题", "其他").contains(category))
+        if (orderId != null) {
+            orders.detail(student, orderId);
+        }
+        if (!List.of("课程咨询", "报名订单", "教学服务", "账户问题", "其他").contains(category)) {
             throw ApiException.bad("请选择咨询类别");
+        }
         Ticket t = new Ticket();
         t.studentId = student;
         t.title = title.strip();
@@ -178,7 +183,9 @@ public class SupportServiceImpl implements SupportService {
     @Override
     public TicketView reply(long student, long id, String content) {
         Ticket t = tickets.lock(id);
-        if (t == null || t.studentId != student) throw ApiException.missing("咨询工单不存在");
+        if (t == null || t.studentId != student) {
+            throw ApiException.missing("咨询工单不存在");
+        }
         if (t.status.equals("RESOLVED")) {
             t.status = "OPEN";
         }
@@ -193,17 +200,23 @@ public class SupportServiceImpl implements SupportService {
     public TicketView adminReply(
             long admin, long id, String content, String nextStatus, String priority) {
         Ticket t = tickets.lock(id);
-        if (t == null) throw ApiException.missing("咨询工单不存在");
-        if (!List.of("OPEN", "IN_PROGRESS", "RESOLVED").contains(nextStatus))
+        if (t == null) {
+            throw ApiException.missing("咨询工单不存在");
+        }
+        if (!List.of("OPEN", "IN_PROGRESS", "RESOLVED").contains(nextStatus)) {
             throw ApiException.bad("工单状态无效");
-        if (!List.of("NORMAL", "HIGH", "URGENT").contains(priority))
+        }
+        if (!List.of("NORMAL", "HIGH", "URGENT").contains(priority)) {
             throw ApiException.bad("工单优先级无效");
+        }
         t.status = nextStatus;
         t.priority = priority;
         t.assignedTo = admin;
         t.updatedAt = LocalDateTime.now();
         tickets.updateById(t);
-        if (content != null && !content.isBlank()) append(id, admin, "ADMIN", content);
+        if (content != null && !content.isBlank()) {
+            append(id, admin, "ADMIN", content);
+        }
         notifications.publish(
                 t.studentId,
                 "TICKET",

@@ -12,6 +12,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,13 +30,17 @@ public class CouponPolicyImpl implements CouponPolicy {
 
     @Override
     public PriceQuote quote(long studentId, long courseId, BigDecimal basePrice, Long couponId) {
-        if (couponId == null) return PriceQuote.standard(basePrice);
+        if (couponId == null) {
+            return PriceQuote.standard(basePrice);
+        }
         return validate(coupons.selectById(couponId), studentId, courseId, basePrice);
     }
 
     @Override
     public PriceQuote reserve(long studentId, long courseId, BigDecimal basePrice, Long couponId) {
-        if (couponId == null) return PriceQuote.standard(basePrice);
+        if (couponId == null) {
+            return PriceQuote.standard(basePrice);
+        }
         StudentCoupon coupon = coupons.lock(couponId);
         PriceQuote quote = validate(coupon, studentId, courseId, basePrice);
         coupon.status = "RESERVED";
@@ -42,7 +50,9 @@ public class CouponPolicyImpl implements CouponPolicy {
 
     @Override
     public void bindOrder(long orderId, PriceQuote quote) {
-        if (quote.couponId() == null) return;
+        if (quote.couponId() == null) {
+            return;
+        }
         StudentCoupon coupon = coupons.lock(quote.couponId());
         if (coupon == null || !"RESERVED".equals(coupon.status) || coupon.orderId != null) {
             throw ApiException.conflict("优惠券占用记录已变化");
@@ -62,7 +72,9 @@ public class CouponPolicyImpl implements CouponPolicy {
     @Override
     public void paid(long orderId) {
         var discount = findDiscount(orderId);
-        if (discount == null) return;
+        if (discount == null) {
+            return;
+        }
         var coupon = coupons.lock(discount.studentCouponId);
         if (coupon == null
                 || !Long.valueOf(orderId).equals(coupon.orderId)
@@ -76,9 +88,13 @@ public class CouponPolicyImpl implements CouponPolicy {
     @Override
     public void release(long orderId) {
         var discount = findDiscount(orderId);
-        if (discount == null) return;
+        if (discount == null) {
+            return;
+        }
         var coupon = coupons.lock(discount.studentCouponId);
-        if (coupon == null || !Long.valueOf(orderId).equals(coupon.orderId)) return;
+        if (coupon == null || !Long.valueOf(orderId).equals(coupon.orderId)) {
+            return;
+        }
         String status = coupon.expiresAt.isAfter(LocalDateTime.now()) ? "AVAILABLE" : "EXPIRED";
         coupons.update(
                 null,
@@ -91,7 +107,9 @@ public class CouponPolicyImpl implements CouponPolicy {
     @Override
     public PriceQuote orderPrice(long orderId, BigDecimal paidAmount) {
         var discount = findDiscount(orderId);
-        if (discount == null) return PriceQuote.standard(paidAmount);
+        if (discount == null) {
+            return PriceQuote.standard(paidAmount);
+        }
         var coupon = coupons.selectById(discount.studentCouponId);
         return new PriceQuote(
                 discount.originalAmount,
@@ -101,13 +119,47 @@ public class CouponPolicyImpl implements CouponPolicy {
                 coupon == null ? "优惠券" : coupon.title);
     }
 
+    @Override
+    public Map<Long, PriceQuote> orderPrices(Map<Long, BigDecimal> amounts) {
+        if (amounts.isEmpty()) {
+            return Map.of();
+        }
+        var rows =
+                discounts.selectList(
+                        new QueryWrapper<OrderDiscount>().in("order_id", amounts.keySet()));
+        Map<Long, PriceQuote> result = new HashMap<>();
+        amounts.forEach((id, amount) -> result.put(id, PriceQuote.standard(amount)));
+        if (rows.isEmpty()) {
+            return result;
+        }
+        var couponIds = rows.stream().map(row -> row.studentCouponId).distinct().toList();
+        var byId =
+                coupons.selectByIds(couponIds).stream()
+                        .collect(Collectors.toMap(coupon -> coupon.id, Function.identity()));
+        for (OrderDiscount discount : rows) {
+            var coupon = byId.get(discount.studentCouponId);
+            result.put(
+                    discount.orderId,
+                    new PriceQuote(
+                            discount.originalAmount,
+                            discount.discountAmount,
+                            discount.payableAmount,
+                            discount.studentCouponId,
+                            coupon == null ? "优惠券" : coupon.title));
+        }
+        return result;
+    }
+
     private PriceQuote validate(StudentCoupon coupon, long student, long course, BigDecimal base) {
-        if (coupon == null || coupon.studentId != student) throw ApiException.missing("优惠券不存在");
+        if (coupon == null || coupon.studentId != student) {
+            throw ApiException.missing("优惠券不存在");
+        }
         if (!"AVAILABLE".equals(coupon.status) || !coupon.expiresAt.isAfter(LocalDateTime.now())) {
             throw ApiException.conflict("优惠券当前不可使用");
         }
-        if (coupon.courseId != null && coupon.courseId != course)
+        if (coupon.courseId != null && coupon.courseId != course) {
             throw ApiException.bad("优惠券不适用于该课程");
+        }
         return DiscountCalculator.calculate(
                 base,
                 coupon.discountType,

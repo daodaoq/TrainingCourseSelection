@@ -75,14 +75,18 @@ public class ActionRegistryImpl implements ActionRegistry {
         switch (type) {
             case "ENROLL" -> {
                 var eligible = orders.eligibility(student, id);
-                if (!eligible.eligible()) throw ApiException.conflict(eligible.reason());
+                if (!eligible.eligible()) {
+                    throw ApiException.conflict(eligible.reason());
+                }
                 var c = catalog.classView(id);
                 label = "确认报名";
                 description = c.name() + " · " + c.startDate() + " · ¥" + c.price();
             }
             case "ENROLL_COUPON" -> {
                 var eligible = orders.eligibility(student, id);
-                if (!eligible.eligible()) throw ApiException.conflict(eligible.reason());
+                if (!eligible.eligible()) {
+                    throw ApiException.conflict(eligible.reason());
+                }
                 var c = catalog.classView(id);
                 var quote = coupons.quote(student, c.courseId(), c.price(), target);
                 label = "确认优惠报名";
@@ -101,19 +105,25 @@ public class ActionRegistryImpl implements ActionRegistry {
                                 .filter(v -> v.campaign().id == id)
                                 .findFirst()
                                 .orElseThrow(() -> ApiException.missing("优惠活动不存在"));
-                if (!campaign.claimable()) throw ApiException.conflict("该活动当前不可领取");
+                if (!campaign.claimable()) {
+                    throw ApiException.conflict("该活动当前不可领取");
+                }
                 label = "确认领取优惠券";
                 description = campaign.campaign().title + " · " + campaign.campaign().description;
             }
             case "PAY" -> {
                 var o = orders.detail(student, id);
-                if (!o.canPay()) throw ApiException.conflict("该订单当前不可缴费");
+                if (!o.canPay()) {
+                    throw ApiException.conflict("该订单当前不可缴费");
+                }
                 label = "确认模拟缴费";
                 description = o.courseTitle() + " · " + o.orderNo() + " · ¥" + o.amount();
             }
             case "CANCEL" -> {
                 var o = orders.detail(student, id);
-                if (!o.canCancel()) throw ApiException.conflict("该订单当前不可取消");
+                if (!o.canCancel()) {
+                    throw ApiException.conflict("该订单当前不可取消");
+                }
                 label = "确认取消报名";
                 description = o.courseTitle() + " · " + o.orderNo() + " · 释放学位";
             }
@@ -129,7 +139,9 @@ public class ActionRegistryImpl implements ActionRegistry {
             }
             case "REFUND" -> {
                 var o = orders.detail(student, id);
-                if (!o.canRefund()) throw ApiException.conflict("该订单当前不可退费");
+                if (!o.canRefund()) {
+                    throw ApiException.conflict("该订单当前不可退费");
+                }
                 label = "确认模拟退费";
                 description = o.courseTitle() + " · " + o.orderNo() + " · ¥" + o.amount();
             }
@@ -142,15 +154,17 @@ public class ActionRegistryImpl implements ActionRegistry {
                 if (target < l.progress()
                         || target > 100
                         || l.status().equals("CLOSED")
-                        || l.startDate().isAfter(java.time.LocalDate.now()))
+                        || l.startDate().isAfter(java.time.LocalDate.now())) {
                     throw ApiException.conflict("该学习档案不可更新至此进度");
+                }
                 label = "确认更新进度";
                 description = l.courseTitle() + " · " + l.progress() + "% → " + target + "%";
             }
             case "WAITLIST_JOIN" -> {
                 var c = catalog.classView(id);
-                if (!c.startDate().isAfter(java.time.LocalDate.now()))
+                if (!c.startDate().isAfter(java.time.LocalDate.now())) {
                     throw ApiException.conflict("该班级已开课");
+                }
                 label = "确认加入候补";
                 description = c.name() + " · 当前剩余 " + c.remaining() + " 席";
             }
@@ -160,11 +174,13 @@ public class ActionRegistryImpl implements ActionRegistry {
                                 .filter(x -> x.id() == id)
                                 .findFirst()
                                 .orElseThrow(() -> ApiException.missing("候补记录不存在"));
-                if (type.equals("WAITLIST_CLAIM") && !w.status().equals("OFFERED"))
+                if (type.equals("WAITLIST_CLAIM") && !w.status().equals("OFFERED")) {
                     throw ApiException.conflict("该候补尚不可领取");
+                }
                 if (type.equals("WAITLIST_CANCEL")
-                        && !List.of("WAITING", "OFFERED").contains(w.status()))
+                        && !List.of("WAITING", "OFFERED").contains(w.status())) {
                     throw ApiException.conflict("候补已结束");
+                }
                 label = type.equals("WAITLIST_CLAIM") ? "确认领取学位" : "确认取消候补";
                 description = w.className() + " · 候补 #" + w.id();
             }
@@ -180,13 +196,17 @@ public class ActionRegistryImpl implements ActionRegistry {
                                 .filter(x -> x.lesson().id == id)
                                 .findFirst()
                                 .orElseThrow(() -> ApiException.missing("课时不存在"));
-                if (!l.canCheckIn()) throw ApiException.conflict("当前课时不可签到");
+                if (!l.canCheckIn()) {
+                    throw ApiException.conflict("当前课时不可签到");
+                }
                 label = "确认课时签到";
                 description = l.lesson().title;
             }
             case "CERTIFICATE" -> {
                 var e = teaching.certificateEligibility(student, id);
-                if (!e.eligible()) throw ApiException.conflict(e.reason());
+                if (!e.eligible()) {
+                    throw ApiException.conflict(e.reason());
+                }
                 label = "确认领取证书";
                 description = "学习档案 #" + id + " · " + e.reason();
             }
@@ -205,7 +225,9 @@ public class ActionRegistryImpl implements ActionRegistry {
     @Override
     public Object confirm(long student, String token) {
         String value = redis.opsForValue().getAndDelete(key(student, token));
-        if (value == null) throw ApiException.conflict("操作卡已失效，请重新向助手发起请求");
+        if (value == null) {
+            throw ApiException.conflict("操作卡已失效，请重新向助手发起请求");
+        }
         String[] p = value.split(":", -1);
         long id = Long.parseLong(p[1]), target = Long.parseLong(p[2]);
         return switch (p[0]) {
@@ -259,9 +281,12 @@ public class ActionRegistryImpl implements ActionRegistry {
                 || title.length() > 160
                 || content == null
                 || content.isBlank()
-                || content.length() > 5000) throw ApiException.bad("请提供工单标题与咨询内容");
-        if (!List.of("课程咨询", "报名订单", "教学服务", "账户问题", "其他").contains(category))
+                || content.length() > 5000) {
+            throw ApiException.bad("请提供工单标题与咨询内容");
+        }
+        if (!List.of("课程咨询", "报名订单", "教学服务", "账户问题", "其他").contains(category)) {
             throw ApiException.bad("咨询类别无效");
+        }
         return storeText(
                 student,
                 "TICKET",
@@ -279,9 +304,12 @@ public class ActionRegistryImpl implements ActionRegistry {
                         .filter(x -> x.assignment().id == id)
                         .findFirst()
                         .orElseThrow(() -> ApiException.missing("作业不存在"));
-        if (!a.canSubmit()) throw ApiException.conflict("当前作业不可提交");
-        if (content == null || content.isBlank() || content.length() > 20000)
+        if (!a.canSubmit()) {
+            throw ApiException.conflict("当前作业不可提交");
+        }
+        if (content == null || content.isBlank() || content.length() > 20000) {
             throw ApiException.bad("请提供作业内容");
+        }
         return storeText(
                 student,
                 "ASSIGNMENT",
@@ -304,7 +332,9 @@ public class ActionRegistryImpl implements ActionRegistry {
             String comment,
             boolean anonymous) {
         var eligibility = reviews.eligibility(student, courseId);
-        if (!eligibility.eligible()) throw ApiException.conflict(eligibility.reason());
+        if (!eligibility.eligible()) {
+            throw ApiException.conflict(eligibility.reason());
+        }
         var request =
                 new ReviewRequest(
                         eligibility.recordId(),
@@ -355,16 +385,23 @@ public class ActionRegistryImpl implements ActionRegistry {
             String taxNo,
             String email) {
         var order = orders.detail(student, orderId);
-        if (!"PAID".equals(order.status())) throw ApiException.conflict("仅已缴费订单可申请发票");
+        if (!"PAID".equals(order.status())) {
+            throw ApiException.conflict("仅已缴费订单可申请发票");
+        }
         if (title == null
                 || title.isBlank()
                 || title.length() > 180
                 || email == null
                 || !email.contains("@")
-                || email.length() > 120) throw ApiException.bad("请填写发票抬头和有效邮箱");
-        if (!List.of("PERSONAL", "COMPANY").contains(titleType)) throw ApiException.bad("发票抬头类型无效");
-        if ("COMPANY".equals(titleType) && (taxNo == null || taxNo.isBlank()))
+                || email.length() > 120) {
+            throw ApiException.bad("请填写发票抬头和有效邮箱");
+        }
+        if (!List.of("PERSONAL", "COMPANY").contains(titleType)) {
+            throw ApiException.bad("发票抬头类型无效");
+        }
+        if ("COMPANY".equals(titleType) && (taxNo == null || taxNo.isBlank())) {
             throw ApiException.bad("企业发票须填写税号");
+        }
         String payload =
                 encode(title)
                         + ":"

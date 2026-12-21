@@ -12,6 +12,8 @@ import cn.xuetu.auth.mapper.AccountSettingMapper;
 import cn.xuetu.auth.mapper.StudentMapper;
 import cn.xuetu.auth.security.PasswordCodec;
 import cn.xuetu.auth.service.StudentAccountService;
+import cn.xuetu.common.dto.PageQuery;
+import cn.xuetu.common.dto.PageResult;
 import cn.xuetu.common.exception.ApiException;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.time.LocalDateTime;
@@ -108,11 +110,22 @@ public class StudentAccountServiceImpl implements StudentAccountService {
     }
 
     @Override
-    public List<AccountAdminView> accounts() {
-        return students.selectList(new QueryWrapper<Student>().orderByAsc("id")).stream()
-                .filter(s -> students.role(s.id) == null || "STUDENT".equals(students.role(s.id)))
-                .map(this::adminView)
-                .toList();
+    public PageResult<AccountAdminView> accounts(String keyword, PageQuery page) {
+        String pattern =
+                keyword == null || keyword.isBlank()
+                        ? null
+                        : "%"
+                                + keyword.strip()
+                                        .replace("!", "!!")
+                                        .replace("%", "!%")
+                                        .replace("_", "!_")
+                                + "%";
+        long total = students.learnerAccountCount(pattern);
+        if (page.offset() >= total) {
+            return PageResult.of(List.of(), total, page);
+        }
+        return PageResult.of(
+                students.learnerAccounts(pattern, page.offset(), page.size()), total, page);
     }
 
     @Override
@@ -135,7 +148,9 @@ public class StudentAccountServiceImpl implements StudentAccountService {
 
     private Student requireStudent(long id) {
         Student student = students.selectById(id);
-        if (student == null) throw ApiException.missing("学员不存在");
+        if (student == null) {
+            throw ApiException.missing("学员不存在");
+        }
         return student;
     }
 

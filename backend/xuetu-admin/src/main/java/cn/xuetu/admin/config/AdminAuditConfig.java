@@ -33,8 +33,9 @@ public class AdminAuditConfig implements WebMvcConfigurer {
                                     HttpServletRequest request,
                                     HttpServletResponse response,
                                     Object handler) {
-                                if (WRITES.contains(request.getMethod()))
+                                if (WRITES.contains(request.getMethod())) {
                                     request.setAttribute(STARTED, System.nanoTime());
+                                }
                                 return true;
                             }
 
@@ -47,7 +48,9 @@ public class AdminAuditConfig implements WebMvcConfigurer {
                                 Object started = request.getAttribute(STARTED);
                                 Object actor = request.getAttribute("studentId");
                                 if (!(started instanceof Long start)
-                                        || !(actor instanceof Long student)) return;
+                                        || !(actor instanceof Long student)) {
+                                    return;
+                                }
                                 try {
                                     audit.record(
                                             student,

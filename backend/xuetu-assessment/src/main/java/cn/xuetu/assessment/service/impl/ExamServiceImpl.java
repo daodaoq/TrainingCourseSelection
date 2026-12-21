@@ -81,7 +81,9 @@ public class ExamServiceImpl implements ExamService {
     @Override
     public List<PaperView> papers(Long classId) {
         var q = new QueryWrapper<ExamPaper>();
-        if (classId != null) q.eq("class_id", classId);
+        if (classId != null) {
+            q.eq("class_id", classId);
+        }
         return papers.selectList(q.orderByDesc("created_at", "id")).stream()
                 .map(this::paperView)
                 .toList();
@@ -100,7 +102,9 @@ public class ExamServiceImpl implements ExamService {
         List<ExamPaperItem> snapshots = new ArrayList<>();
         int total = 0;
         for (var input : request.items()) {
-            if (!unique.add(input.questionId())) throw ApiException.bad("同一试卷不能重复使用题目");
+            if (!unique.add(input.questionId())) {
+                throw ApiException.bad("同一试卷不能重复使用题目");
+            }
             var question = bank.detail(input.questionId());
             if (!question.courseId().equals(trainingClass.courseId())) {
                 throw ApiException.bad("题目须属于班级对应的课程");
@@ -117,11 +121,16 @@ public class ExamServiceImpl implements ExamService {
             total += item.points;
             snapshots.add(item);
         }
-        if (snapshots.isEmpty() || request.passScore() > total)
+        if (snapshots.isEmpty() || request.passScore() > total) {
             throw ApiException.bad("试卷须有题目且及格分不能大于总分");
+        }
         ExamPaper paper = id == null ? new ExamPaper() : papers.lock(id);
-        if (paper == null) throw ApiException.missing("试卷不存在");
-        if (id != null && !"DRAFT".equals(paper.status)) throw ApiException.conflict("仅草稿试卷可以编辑");
+        if (paper == null) {
+            throw ApiException.missing("试卷不存在");
+        }
+        if (id != null && !"DRAFT".equals(paper.status)) {
+            throw ApiException.conflict("仅草稿试卷可以编辑");
+        }
         paper.classId = request.classId();
         paper.title = request.title();
         paper.instructions = request.instructions();
@@ -152,8 +161,9 @@ public class ExamServiceImpl implements ExamService {
     @Transactional
     public PaperView publish(long paperId) {
         ExamPaper paper = lockedPaper(paperId);
-        if (!"DRAFT".equals(paper.status) || !paper.endAt.isAfter(LocalDateTime.now()))
+        if (!"DRAFT".equals(paper.status) || !paper.endAt.isAfter(LocalDateTime.now())) {
             throw ApiException.conflict("当前试卷不可发布");
+        }
         paper.status = "PUBLISHED";
         paper.updatedAt = LocalDateTime.now();
         papers.updateById(paper);
@@ -164,7 +174,9 @@ public class ExamServiceImpl implements ExamService {
     @Transactional
     public PaperView close(long paperId) {
         ExamPaper paper = lockedPaper(paperId);
-        if (!"PUBLISHED".equals(paper.status)) throw ApiException.conflict("仅已发布试卷可以关闭");
+        if (!"PUBLISHED".equals(paper.status)) {
+            throw ApiException.conflict("仅已发布试卷可以关闭");
+        }
         paper.status = "CLOSED";
         paper.updatedAt = LocalDateTime.now();
         papers.updateById(paper);
@@ -175,7 +187,9 @@ public class ExamServiceImpl implements ExamService {
     @Transactional
     public void deleteDraft(long paperId) {
         ExamPaper paper = lockedPaper(paperId);
-        if (!"DRAFT".equals(paper.status)) throw ApiException.conflict("仅草稿试卷可以删除");
+        if (!"DRAFT".equals(paper.status)) {
+            throw ApiException.conflict("仅草稿试卷可以删除");
+        }
         items.delete(new QueryWrapper<ExamPaperItem>().eq("paper_id", paperId));
         papers.deleteById(paperId);
     }
@@ -200,7 +214,9 @@ public class ExamServiceImpl implements ExamService {
     public List<StudentExamView> myExams(long studentId) {
         List<StudentExamView> views = new ArrayList<>();
         for (var record : learning.list(studentId)) {
-            if ("CLOSED".equals(record.status())) continue;
+            if ("CLOSED".equals(record.status())) {
+                continue;
+            }
             for (var paper :
                     papers.selectList(
                             new QueryWrapper<ExamPaper>()
@@ -247,15 +263,23 @@ public class ExamServiceImpl implements ExamService {
         students.lock(studentId);
         ExamPaper paper = lockedPaper(paperId);
         LearningView record = requireRecord(studentId, paper.classId);
-        if (!"OPEN".equals(availability(paper))) throw ApiException.conflict("考试当前不在开放时间内");
+        if (!"OPEN".equals(availability(paper))) {
+            throw ApiException.conflict("考试当前不在开放时间内");
+        }
         var previous = myAttempts(studentId, paperId);
         for (var a : previous) {
-            if (!"IN_PROGRESS".equals(a.status)) continue;
+            if (!"IN_PROGRESS".equals(a.status)) {
+                continue;
+            }
             ExamAttempt current = attempts.lock(a.id);
-            if (current.deadlineAt.isAfter(LocalDateTime.now())) return attemptView(current, paper);
+            if (current.deadlineAt.isAfter(LocalDateTime.now())) {
+                return attemptView(current, paper);
+            }
             markExpired(current);
         }
-        if (previous.size() >= paper.maxAttempts) throw ApiException.conflict("已达到允许的考试次数");
+        if (previous.size() >= paper.maxAttempts) {
+            throw ApiException.conflict("已达到允许的考试次数");
+        }
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime deadline = now.plusMinutes(paper.durationMinutes);
         ExamAttempt a = new ExamAttempt();
@@ -275,8 +299,9 @@ public class ExamServiceImpl implements ExamService {
     public AttemptView attempt(long studentId, long attemptId) {
         students.lock(studentId);
         ExamAttempt a = ownedLocked(studentId, attemptId);
-        if ("IN_PROGRESS".equals(a.status) && !a.deadlineAt.isAfter(LocalDateTime.now()))
+        if ("IN_PROGRESS".equals(a.status) && !a.deadlineAt.isAfter(LocalDateTime.now())) {
             markExpired(a);
+        }
         return attemptView(a, requirePaper(a.paperId));
     }
 
@@ -286,7 +311,9 @@ public class ExamServiceImpl implements ExamService {
         students.lock(studentId);
         ExamAttempt attempt = ownedLocked(studentId, attemptId);
         ExamPaper paper = requirePaper(attempt.paperId);
-        if (!"IN_PROGRESS".equals(attempt.status)) return attemptView(attempt, paper);
+        if (!"IN_PROGRESS".equals(attempt.status)) {
+            return attemptView(attempt, paper);
+        }
         requireRecord(studentId, paper.classId);
         if (!attempt.deadlineAt.isAfter(LocalDateTime.now())) {
             markExpired(attempt);
@@ -375,12 +402,16 @@ public class ExamServiceImpl implements ExamService {
     @Transactional
     public void expire(long attemptId) {
         var snapshot = attempts.selectById(attemptId);
-        if (snapshot == null) return;
+        if (snapshot == null) {
+            return;
+        }
         students.lock(snapshot.studentId);
         var a = attempts.lock(attemptId);
         if (a != null
                 && "IN_PROGRESS".equals(a.status)
-                && !a.deadlineAt.isAfter(LocalDateTime.now())) markExpired(a);
+                && !a.deadlineAt.isAfter(LocalDateTime.now())) {
+            markExpired(a);
+        }
     }
 
     private void markExpired(ExamAttempt a) {
@@ -393,13 +424,17 @@ public class ExamServiceImpl implements ExamService {
 
     private ExamPaper requirePaper(long id) {
         var p = papers.selectById(id);
-        if (p == null) throw ApiException.missing("试卷不存在");
+        if (p == null) {
+            throw ApiException.missing("试卷不存在");
+        }
         return p;
     }
 
     private ExamPaper lockedPaper(long id) {
         var p = papers.lock(id);
-        if (p == null) throw ApiException.missing("试卷不存在");
+        if (p == null) {
+            throw ApiException.missing("试卷不存在");
+        }
         return p;
     }
 
@@ -412,14 +447,20 @@ public class ExamServiceImpl implements ExamService {
 
     private ExamAttempt ownedLocked(long student, long attemptId) {
         var a = attempts.lock(attemptId);
-        if (a == null || a.studentId != student) throw ApiException.missing("考试记录不存在");
+        if (a == null || a.studentId != student) {
+            throw ApiException.missing("考试记录不存在");
+        }
         return a;
     }
 
     private String availability(ExamPaper paper) {
         LocalDateTime now = LocalDateTime.now();
-        if (!"PUBLISHED".equals(paper.status) || !paper.endAt.isAfter(now)) return "CLOSED";
-        if (paper.startAt.isAfter(now)) return "UPCOMING";
+        if (!"PUBLISHED".equals(paper.status) || !paper.endAt.isAfter(now)) {
+            return "CLOSED";
+        }
+        if (paper.startAt.isAfter(now)) {
+            return "UPCOMING";
+        }
         return "OPEN";
     }
 

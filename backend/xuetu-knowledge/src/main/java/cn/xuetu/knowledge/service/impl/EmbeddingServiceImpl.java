@@ -52,10 +52,13 @@ public class EmbeddingServiceImpl implements EmbeddingService {
 
     @Override
     public List<float[]> embedAll(List<String> texts) {
-        if (!cloud) return texts.stream().map(this::local).toList();
+        if (!cloud) {
+            return texts.stream().map(this::local).toList();
+        }
         List<float[]> all = new ArrayList<>();
-        for (int i = 0; i < texts.size(); i += 8)
+        for (int i = 0; i < texts.size(); i += 8) {
             all.addAll(model.embed(texts.subList(i, Math.min(i + 8, texts.size()))));
+        }
         return all;
     }
 
@@ -64,16 +67,26 @@ public class EmbeddingServiceImpl implements EmbeddingService {
         String s = text.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
         for (int i = 0; i < s.length(); i++) {
             add(out, s.substring(i, i + 1), 0.6f);
-            if (i + 1 < s.length()) add(out, s.substring(i, i + 2), 1.8f);
-            if (i + 2 < s.length()) add(out, s.substring(i, i + 3), 1.3f);
+            if (i + 1 < s.length()) {
+                add(out, s.substring(i, i + 2), 1.8f);
+            }
+            if (i + 2 < s.length()) {
+                add(out, s.substring(i, i + 3), 1.3f);
+            }
         }
         var words = Pattern.compile("[a-z0-9]{2,}").matcher(text.toLowerCase(Locale.ROOT));
-        while (words.find()) add(out, words.group(), 3f);
+        while (words.find()) {
+            add(out, words.group(), 3f);
+        }
         double norm = 0;
-        for (float v : out) norm += v * v;
+        for (float v : out) {
+            norm += v * v;
+        }
         if (norm > 0) {
             float n = (float) Math.sqrt(norm);
-            for (int i = 0; i < out.length; i++) out[i] /= n;
+            for (int i = 0; i < out.length; i++) {
+                out[i] /= n;
+            }
         }
         return out;
     }

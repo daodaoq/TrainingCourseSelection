@@ -74,7 +74,7 @@ try{
 }finally{
  if($doc){Call-Api DELETE "/knowledge/documents/$($doc.id)" $student | Out-Null}
 }
-Assert-That (@((Call-Api GET '/admin/orders' $admin) | Where-Object {$_.order.id -eq $created.id}).Count -eq 1) 'admin order audit'
+Assert-That (@((Call-Api GET ('/admin/orders/page?keyword=' + [uri]::EscapeDataString($created.orderNo)) $admin).items | Where-Object {$_.order.id -eq $created.id}).Count -eq 1) 'admin order audit'
 $testCourse=$null
 $testClass=$null
 try{

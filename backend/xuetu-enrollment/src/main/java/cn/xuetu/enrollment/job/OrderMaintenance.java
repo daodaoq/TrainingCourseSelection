@@ -17,11 +17,12 @@ public class OrderMaintenance {
 
     @Scheduled(fixedDelayString = "${app.order-expiry-scan-ms:60000}")
     public void expire() {
-        for (var order : enrollment.expiredCandidates())
+        for (var order : enrollment.expiredCandidates()) {
             try {
                 enrollment.expire(order.studentId, order.id);
             } catch (Exception e) {
                 log.warn("Order expiration failed for {}", order.id, e);
             }
+        }
     }
 }

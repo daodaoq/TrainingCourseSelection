@@ -3,82 +3,103 @@ package cn.xuetu.admin.application.impl;
 import cn.xuetu.admin.application.AdminQueryFacade;
 import cn.xuetu.admin.dto.AdminLearning;
 import cn.xuetu.admin.dto.AdminOrder;
+import cn.xuetu.admin.dto.RecordOwner;
 import cn.xuetu.admin.dto.StudentView;
-import cn.xuetu.admin.service.AdminService;
+import cn.xuetu.admin.mapper.AdminRecordMapper;
 import cn.xuetu.common.dto.PageQuery;
 import cn.xuetu.common.dto.PageResult;
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.Objects;
+import cn.xuetu.enrollment.service.EnrollmentService;
+import cn.xuetu.learning.service.LearningService;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AdminQueryFacadeImpl implements AdminQueryFacade {
-    private final AdminService admin;
+    private final AdminRecordMapper mapper;
+    private final EnrollmentService orders;
+    private final LearningService learning;
 
-    public AdminQueryFacadeImpl(AdminService admin) {
-        this.admin = admin;
+    public AdminQueryFacadeImpl(
+            AdminRecordMapper mapper, EnrollmentService orders, LearningService learning) {
+        this.mapper = mapper;
+        this.orders = orders;
+        this.learning = learning;
     }
 
     @Override
     public PageResult<StudentView> learners(String keyword, PageQuery page) {
-        return PageResult.slice(
-                admin.learners().stream()
-                        .filter(
-                                s ->
-                                        matches(
-                                                keyword,
-                                                s.displayName(),
-                                                s.username(),
-                                                s.phone(),
-                                                s.email()))
-                        .toList(),
-                page);
+        String pattern = keywordPattern(keyword);
+        long total = mapper.studentCount(pattern);
+        var rows =
+                page.offset() >= total
+                        ? List.<StudentView>of()
+                        : mapper.students(pattern, page.offset(), page.size());
+        return PageResult.of(rows, total, page);
     }
 
     @Override
     public PageResult<AdminOrder> orders(String keyword, String status, PageQuery page) {
-        return PageResult.slice(
-                admin.orders().stream()
-                        .filter(o -> emptyOrEquals(status, o.order().status()))
-                        .filter(
-                                o ->
-                                        matches(
-                                                keyword,
-                                                o.studentName(),
-                                                o.username(),
-                                                o.order().courseTitle(),
-                                                o.order().orderNo()))
-                        .toList(),
-                page);
+        String pattern = keywordPattern(keyword);
+        String filter = optional(status);
+        long total = mapper.orderCount(pattern, filter);
+        var rows =
+                page.offset() >= total
+                        ? List.<RecordOwner>of()
+                        : mapper.orders(pattern, filter, page.offset(), page.size());
+        return PageResult.of(orderViews(rows), total, page);
     }
 
     @Override
     public PageResult<AdminLearning> learning(String keyword, String status, PageQuery page) {
-        return PageResult.slice(
-                admin.learning().stream()
-                        .filter(l -> emptyOrEquals(status, l.record().status()))
-                        .filter(
-                                l ->
-                                        matches(
-                                                keyword,
-                                                l.studentName(),
-                                                l.username(),
-                                                l.record().courseTitle(),
-                                                l.record().className()))
-                        .toList(),
-                page);
+        String pattern = keywordPattern(keyword);
+        String filter = optional(status);
+        long total = mapper.learningCount(pattern, filter);
+        var rows =
+                page.offset() >= total
+                        ? List.<RecordOwner>of()
+                        : mapper.learning(pattern, filter, page.offset(), page.size());
+        return PageResult.of(learningViews(rows), total, page);
     }
 
-    private boolean emptyOrEquals(String expected, String actual) {
-        return expected == null || expected.isBlank() || expected.equals(actual);
+    private List<AdminOrder> orderViews(List<RecordOwner> owners) {
+        List<AdminOrder> result = new ArrayList<>();
+        for (int i = 0; i < owners.size(); i += 500) {
+            var batch = owners.subList(i, Math.min(owners.size(), i + 500));
+            var views = orders.viewsByIds(batch.stream().map(RecordOwner::id).toList());
+            for (RecordOwner owner : batch) {
+                var order = views.get(owner.id());
+                if (order != null) {
+                    result.add(new AdminOrder(owner.studentName(), owner.username(), order));
+                }
+            }
+        }
+        return result;
     }
 
-    private boolean matches(String keyword, String... values) {
-        if (keyword == null || keyword.isBlank()) return true;
-        String q = keyword.strip().toLowerCase(Locale.ROOT);
-        return Arrays.stream(values)
-                .filter(Objects::nonNull)
-                .anyMatch(v -> v.toLowerCase(Locale.ROOT).contains(q));
+    private List<AdminLearning> learningViews(List<RecordOwner> owners) {
+        List<AdminLearning> result = new ArrayList<>();
+        for (int i = 0; i < owners.size(); i += 500) {
+            var batch = owners.subList(i, Math.min(owners.size(), i + 500));
+            var views = learning.viewsByIds(batch.stream().map(RecordOwner::id).toList());
+            for (RecordOwner owner : batch) {
+                var record = views.get(owner.id());
+                if (record != null) {
+                    result.add(new AdminLearning(owner.studentName(), owner.username(), record));
+                }
+            }
+        }
+        return result;
+    }
+
+    private String optional(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+
+    private String keywordPattern(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return null;
+        }
+        return "%" + keyword.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 }

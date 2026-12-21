@@ -4,13 +4,18 @@ import cn.xuetu.catalog.dto.ClassView;
 import cn.xuetu.enrollment.dto.EnrollmentEligibility;
 import cn.xuetu.enrollment.dto.OrderView;
 import cn.xuetu.enrollment.entity.EnrollmentOrder;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /** Business service contract. */
 public interface EnrollmentService {
     OrderView detail(long student, long id);
 
     List<OrderView> list(long student, String status);
+
+    /** Internal read model assembly; caller must select authorized order IDs. */
+    Map<Long, OrderView> viewsByIds(Collection<Long> ids);
 
     EnrollmentEligibility eligibility(long student, long classId);
 

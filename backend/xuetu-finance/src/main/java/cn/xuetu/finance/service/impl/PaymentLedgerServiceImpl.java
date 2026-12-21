@@ -41,9 +41,13 @@ public class PaymentLedgerServiceImpl implements PaymentLedgerService {
         insert(studentId, orderId, orderNo, amount, "REFUND", "REF-");
         var candidate =
                 invoices.selectOne(new QueryWrapper<InvoiceRequest>().eq("order_id", orderId));
-        if (candidate == null) return;
+        if (candidate == null) {
+            return;
+        }
         InvoiceRequest invoice = invoices.lock(candidate.id);
-        if ("VOID".equals(invoice.status)) return;
+        if ("VOID".equals(invoice.status)) {
+            return;
+        }
         invoice.status = "VOID";
         invoice.adminNote = "订单已退费，模拟发票作废";
         invoice.handledAt = LocalDateTime.now();

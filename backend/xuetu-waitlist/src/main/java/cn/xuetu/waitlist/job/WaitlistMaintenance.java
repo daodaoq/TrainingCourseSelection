@@ -17,11 +17,12 @@ public class WaitlistMaintenance {
 
     @Scheduled(fixedDelayString = "${app.waitlist-scan-ms:30000}")
     public void refresh() {
-        for (long id : policy.activeClassIds())
+        for (long id : policy.activeClassIds()) {
             try {
                 policy.maintain(id);
             } catch (Exception e) {
                 log.warn("Waitlist refresh failed for class {}", id, e);
             }
+        }
     }
 }

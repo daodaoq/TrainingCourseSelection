@@ -1,12 +1,11 @@
 package cn.xuetu.finance.service.impl;
 
-import cn.xuetu.auth.mapper.StudentMapper;
 import cn.xuetu.common.dto.PageQuery;
 import cn.xuetu.common.dto.PageResult;
 import cn.xuetu.common.exception.ApiException;
-import cn.xuetu.enrollment.service.EnrollmentService;
 import cn.xuetu.finance.dto.DailyFinance;
 import cn.xuetu.finance.dto.FinanceSummary;
+import cn.xuetu.finance.dto.TransactionLabel;
 import cn.xuetu.finance.dto.TransactionView;
 import cn.xuetu.finance.entity.InvoiceRequest;
 import cn.xuetu.finance.entity.PaymentTransaction;
@@ -18,38 +17,33 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
 public class FinanceServiceImpl implements FinanceService {
     private final PaymentTransactionMapper transactions;
     private final InvoiceRequestMapper invoices;
-    private final StudentMapper students;
-    private final EnrollmentService orders;
 
     public FinanceServiceImpl(
-            PaymentTransactionMapper transactions,
-            InvoiceRequestMapper invoices,
-            StudentMapper students,
-            EnrollmentService orders) {
+            PaymentTransactionMapper transactions, InvoiceRequestMapper invoices) {
         this.transactions = transactions;
         this.invoices = invoices;
-        this.students = students;
-        this.orders = orders;
     }
 
     @Override
     public FinanceSummary summary(Long studentId) {
-        var rows = transactions.selectList(filter(studentId, null, null, null, null));
-        BigDecimal paid = total(rows, "PAYMENT");
-        BigDecimal refund = total(rows, "REFUND");
+        var totals = transactions.totals(studentId);
         return new FinanceSummary(
-                paid,
-                refund,
-                paid.subtract(refund),
-                rows.stream().filter(t -> "PAYMENT".equals(t.type)).count(),
-                rows.stream().filter(t -> "REFUND".equals(t.type)).count(),
+                totals.payment(),
+                totals.refund(),
+                totals.payment().subtract(totals.refund()),
+                totals.paymentCount(),
+                totals.refundCount(),
                 invoiceCount(studentId, "PENDING"),
                 invoiceCount(studentId, "ISSUED"));
     }
@@ -62,30 +56,35 @@ public class FinanceServiceImpl implements FinanceService {
             LocalDate from,
             LocalDate to,
             PageQuery page) {
-        QueryWrapper<PaymentTransaction> q = filter(studentId, type, keyword, from, to);
-        long total = transactions.selectCount(q);
-        if (page.offset() >= total) return PageResult.of(List.of(), total, page);
+        QueryWrapper<PaymentTransaction> query = filter(studentId, type, keyword, from, to);
+        long total = transactions.selectCount(query);
+        if (page.offset() >= total) {
+            return PageResult.of(List.of(), total, page);
+        }
         var rows =
                 transactions.selectList(
-                        q.orderByDesc("created_at", "id")
+                        query.orderByDesc("created_at", "id")
                                 .last("LIMIT " + page.offset() + "," + page.size()));
-        return PageResult.of(rows.stream().map(this::view).toList(), total, page);
+        return PageResult.of(views(rows), total, page);
     }
 
     @Override
     public List<DailyFinance> daily(LocalDate from, LocalDate to) {
         LocalDate end = to == null ? LocalDate.now() : to;
         LocalDate start = from == null ? end.minusDays(13) : from;
-        if (end.isBefore(start) || start.plusDays(90).isBefore(end))
+        if (end.isBefore(start) || start.plusDays(90).isBefore(end)) {
             throw ApiException.bad("统计日期范围不可超过 90 天");
-        var rows = transactions.selectList(filter(null, null, null, start, end));
+        }
+        var grouped =
+                transactions.daily(start.atStartOfDay(), end.plusDays(1).atStartOfDay()).stream()
+                        .collect(Collectors.toMap(DailyFinance::date, Function.identity()));
         List<DailyFinance> result = new ArrayList<>();
         for (LocalDate day = start; !day.isAfter(end); day = day.plusDays(1)) {
-            LocalDate current = day;
-            var dayRows =
-                    rows.stream().filter(t -> t.createdAt.toLocalDate().equals(current)).toList();
-            BigDecimal paid = total(dayRows, "PAYMENT"), refund = total(dayRows, "REFUND");
-            result.add(new DailyFinance(day, paid, refund, paid.subtract(refund)));
+            result.add(
+                    grouped.getOrDefault(
+                            day,
+                            new DailyFinance(
+                                    day, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO)));
         }
         return result;
     }
@@ -98,8 +97,8 @@ public class FinanceServiceImpl implements FinanceService {
                                 .orderByDesc("created_at", "id")
                                 .last("LIMIT 10000"));
         StringBuilder csv = new StringBuilder("\uFEFF流水号,订单号,学员,课程,类型,金额,渠道,时间\r\n");
-        for (PaymentTransaction row : rows) {
-            var view = view(row);
+        for (TransactionView view : views(rows)) {
+            PaymentTransaction row = view.transaction();
             csv.append(csvCell(row.transactionNo))
                     .append(',')
                     .append(csvCell(row.orderNo))
@@ -120,46 +119,70 @@ public class FinanceServiceImpl implements FinanceService {
         return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
 
+    private List<TransactionView> views(List<PaymentTransaction> rows) {
+        Map<Long, TransactionLabel> labels = new HashMap<>();
+        // Keep the IN clause bounded even for the full 10,000-row export.
+        for (int start = 0; start < rows.size(); start += 1000) {
+            var ids =
+                    rows.subList(start, Math.min(rows.size(), start + 1000)).stream()
+                            .map(row -> row.id)
+                            .toList();
+            for (TransactionLabel label : transactions.labels(ids)) {
+                labels.put(label.id(), label);
+            }
+        }
+        return rows.stream()
+                .map(
+                        row -> {
+                            TransactionLabel label = labels.get(row.id);
+                            return new TransactionView(
+                                    row,
+                                    label == null ? "" : label.studentName(),
+                                    label == null ? "" : label.courseTitle());
+                        })
+                .toList();
+    }
+
     private String csvCell(String value) {
         String safe = value == null ? "" : value;
-        if (!safe.isEmpty() && "=+-@".indexOf(safe.charAt(0)) >= 0) safe = "'" + safe;
+        if (!safe.isEmpty() && "=+-@".indexOf(safe.charAt(0)) >= 0) {
+            safe = "'" + safe;
+        }
         return "\"" + safe.replace("\"", "\"\"") + "\"";
     }
 
     private QueryWrapper<PaymentTransaction> filter(
             Long student, String type, String keyword, LocalDate from, LocalDate to) {
-        if (from != null && to != null && to.isBefore(from)) throw ApiException.bad("结束日期不可早于开始日期");
-        var q = new QueryWrapper<PaymentTransaction>();
-        if (student != null) q.eq("student_id", student);
-        if (type != null && !type.isBlank()) {
-            if (!List.of("PAYMENT", "REFUND").contains(type)) throw ApiException.bad("流水类型无效");
-            q.eq("type", type);
+        if (from != null && to != null && to.isBefore(from)) {
+            throw ApiException.bad("结束日期不可早于开始日期");
         }
-        if (keyword != null && !keyword.isBlank())
-            q.and(w -> w.like("transaction_no", keyword).or().like("order_no", keyword));
-        if (from != null) q.ge("created_at", from.atStartOfDay());
-        if (to != null) q.lt("created_at", to.plusDays(1).atStartOfDay());
-        return q;
-    }
-
-    private BigDecimal total(List<PaymentTransaction> rows, String type) {
-        return rows.stream()
-                .filter(t -> type.equals(t.type))
-                .map(t -> t.amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var query = new QueryWrapper<PaymentTransaction>();
+        if (student != null) {
+            query.eq("student_id", student);
+        }
+        if (type != null && !type.isBlank()) {
+            if (!List.of("PAYMENT", "REFUND").contains(type)) {
+                throw ApiException.bad("流水类型无效");
+            }
+            query.eq("type", type);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            query.and(w -> w.like("transaction_no", keyword).or().like("order_no", keyword));
+        }
+        if (from != null) {
+            query.ge("created_at", from.atStartOfDay());
+        }
+        if (to != null) {
+            query.lt("created_at", to.plusDays(1).atStartOfDay());
+        }
+        return query;
     }
 
     private long invoiceCount(Long student, String status) {
-        var q = new QueryWrapper<InvoiceRequest>().eq("status", status);
-        if (student != null) q.eq("student_id", student);
-        return invoices.selectCount(q);
-    }
-
-    private TransactionView view(PaymentTransaction transaction) {
-        var order = orders.detail(transaction.studentId, transaction.orderId);
-        return new TransactionView(
-                transaction,
-                students.selectById(transaction.studentId).displayName,
-                order.courseTitle());
+        var query = new QueryWrapper<InvoiceRequest>().eq("status", status);
+        if (student != null) {
+            query.eq("student_id", student);
+        }
+        return invoices.selectCount(query);
     }
 }

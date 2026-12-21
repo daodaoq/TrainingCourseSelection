@@ -15,7 +15,9 @@ public final class DiscountCalculator {
             BigDecimal minimum,
             Long couponId,
             String title) {
-        if (base.compareTo(minimum) < 0) throw ApiException.conflict("订单金额未达到优惠券使用门槛");
+        if (base.compareTo(minimum) < 0) {
+            throw ApiException.conflict("订单金额未达到优惠券使用门槛");
+        }
         BigDecimal discount =
                 switch (type) {
                     case "FIXED" -> value;

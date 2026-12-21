@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import cn.xuetu.common.exception.ApiException;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -35,6 +37,30 @@ class DocumentParserTest {
                                         "program.exe",
                                         "application/octet-stream",
                                         new byte[] {1})));
+    }
+
+    @Test
+    void rejectsAnOversizedDocxEntryBeforeOpeningTheDocument() throws Exception {
+        var out = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(out)) {
+            zip.putNextEntry(new ZipEntry("word/document.xml"));
+            byte[] block = new byte[1024 * 1024];
+            for (int i = 0; i < 17; i++) {
+                zip.write(block);
+            }
+            zip.closeEntry();
+        }
+        var error =
+                assertThrows(
+                        ApiException.class,
+                        () ->
+                                parser.parse(
+                                        new MockMultipartFile(
+                                                "file",
+                                                "oversized.docx",
+                                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                                out.toByteArray())));
+        assertTrue(error.getMessage().contains("解压"));
     }
 
     @Test

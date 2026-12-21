@@ -56,7 +56,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     public List<InvoiceView> adminInvoices(String status) {
         var query = new QueryWrapper<InvoiceRequest>();
-        if (status != null && !status.isBlank()) query.eq("status", status);
+        if (status != null && !status.isBlank()) {
+            query.eq("status", status);
+        }
         return invoices.selectList(query.orderByDesc("applied_at", "id")).stream()
                 .map(this::view)
                 .toList();
@@ -67,9 +69,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceView apply(long studentId, InvoiceApplyRequest request) {
         students.lock(studentId);
         var order = orders.detail(studentId, request.orderId());
-        if (!"PAID".equals(order.status())) throw ApiException.conflict("仅已缴费订单可申请模拟发票");
-        if (!List.of("PERSONAL", "COMPANY").contains(request.titleType()))
+        if (!"PAID".equals(order.status())) {
+            throw ApiException.conflict("仅已缴费订单可申请模拟发票");
+        }
+        if (!List.of("PERSONAL", "COMPANY").contains(request.titleType())) {
             throw ApiException.bad("请选择个人或企业抬头");
+        }
         if ("COMPANY".equals(request.titleType())
                 && (request.taxNo() == null || request.taxNo().isBlank())) {
             throw ApiException.bad("企业发票须填写税号");
@@ -78,8 +83,9 @@ public class InvoiceServiceImpl implements InvoiceService {
                 invoices.selectOne(new QueryWrapper<InvoiceRequest>().eq("order_id", order.id()));
         InvoiceRequest invoice =
                 candidate == null ? new InvoiceRequest() : invoices.lock(candidate.id);
-        if (candidate != null && !"REJECTED".equals(invoice.status))
+        if (candidate != null && !"REJECTED".equals(invoice.status)) {
             throw ApiException.conflict("该订单已有发票申请记录");
+        }
         invoice.orderId = order.id();
         invoice.studentId = studentId;
         invoice.invoiceTitle = request.invoiceTitle().strip();
@@ -90,8 +96,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.status = "PENDING";
         invoice.appliedAt = LocalDateTime.now();
         invoice.adminNote = "";
-        if (candidate == null) invoices.insert(invoice);
-        else invoices.updateById(invoice);
+        if (candidate == null) {
+            invoices.insert(invoice);
+        } else {
+            invoices.updateById(invoice);
+        }
         event(invoice.id, studentId, "APPLIED", "已提交模拟发票申请");
         notifications.publish(
                 studentId, "FINANCE", "开票申请已提交", order.courseTitle() + " · 等待教务审核", "/finance");
@@ -102,10 +111,16 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public InvoiceView review(long administrator, long invoiceId, InvoiceReviewRequest request) {
         InvoiceRequest invoice = invoices.lock(invoiceId);
-        if (invoice == null) throw ApiException.missing("发票申请不存在");
-        if (!"PENDING".equals(invoice.status)) throw ApiException.conflict("发票申请已处理");
+        if (invoice == null) {
+            throw ApiException.missing("发票申请不存在");
+        }
+        if (!"PENDING".equals(invoice.status)) {
+            throw ApiException.conflict("发票申请已处理");
+        }
         var order = orders.detail(invoice.studentId, invoice.orderId);
-        if (!"PAID".equals(order.status())) throw ApiException.conflict("订单已退费或取消，不能开票");
+        if (!"PAID".equals(order.status())) {
+            throw ApiException.conflict("订单已退费或取消，不能开票");
+        }
         if ("ISSUE".equals(request.decision())) {
             invoice.status = "ISSUED";
             invoice.invoiceNo =
@@ -116,8 +131,9 @@ public class InvoiceServiceImpl implements InvoiceService {
                                     .substring(0, 16)
                                     .toUpperCase(Locale.ROOT);
         } else if ("REJECT".equals(request.decision())) {
-            if (request.note() == null || request.note().isBlank())
+            if (request.note() == null || request.note().isBlank()) {
                 throw ApiException.bad("驳回时须填写原因");
+            }
             invoice.status = "REJECTED";
         } else {
             throw ApiException.bad("审核结果无效");

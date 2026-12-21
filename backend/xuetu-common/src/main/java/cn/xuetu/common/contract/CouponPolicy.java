@@ -2,6 +2,7 @@ package cn.xuetu.common.contract;
 
 import cn.xuetu.common.dto.PriceQuote;
 import java.math.BigDecimal;
+import java.util.Map;
 
 /** Coupon state transitions participate in the enrollment transaction. */
 public interface CouponPolicy {
@@ -16,4 +17,6 @@ public interface CouponPolicy {
     void release(long orderId);
 
     PriceQuote orderPrice(long orderId, BigDecimal paidAmount);
+
+    Map<Long, PriceQuote> orderPrices(Map<Long, BigDecimal> amounts);
 }

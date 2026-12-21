@@ -72,7 +72,9 @@ public class ConversationServiceImpl implements ConversationService {
 
     private Conversation owned(long student, long id) {
         var c = conversations.selectById(id);
-        if (c == null || c.studentId != student) throw ApiException.missing("会话不存在");
+        if (c == null || c.studentId != student) {
+            throw ApiException.missing("会话不存在");
+        }
         return c;
     }
 
@@ -120,11 +122,12 @@ public class ConversationServiceImpl implements ConversationService {
 
     private ConversationMessage view(ChatMessage m) {
         AssistantReply reply = null;
-        if (m.replyJson != null)
+        if (m.replyJson != null) {
             try {
                 reply = json.readValue(m.replyJson, AssistantReply.class);
             } catch (Exception ignored) {
             }
+        }
         return new ConversationMessage(m.id, m.role, m.content, reply, m.createdAt);
     }
 
@@ -132,7 +135,9 @@ public class ConversationServiceImpl implements ConversationService {
     @Override
     public void delete(long student, long id) {
         owned(student, id);
-        if (Boolean.TRUE.equals(redis.hasKey(lockKey(id)))) throw ApiException.conflict("会话正在处理中");
+        if (Boolean.TRUE.equals(redis.hasKey(lockKey(id)))) {
+            throw ApiException.conflict("会话正在处理中");
+        }
         messages.delete(new QueryWrapper<ChatMessage>().eq("conversation_id", id));
         conversations.deleteById(id);
     }
@@ -140,8 +145,9 @@ public class ConversationServiceImpl implements ConversationService {
     @Override
     public ConversationSummary rename(long student, long id, String title) {
         var c = owned(student, id);
-        if (title == null || title.isBlank() || title.length() > 120)
+        if (title == null || title.isBlank() || title.length() > 120) {
             throw ApiException.bad("会话标题无效");
+        }
         c.title = title.strip();
         conversations.updateById(c);
         return summary(c);
@@ -150,12 +156,15 @@ public class ConversationServiceImpl implements ConversationService {
     @Override
     public ChatReply chat(
             long student, Long conversationId, String question, List<ChatTurn> legacyHistory) {
-        if (conversationId == null) conversationId = create(student, question).id();
+        if (conversationId == null) {
+            conversationId = create(student, question).id();
+        }
         var c = owned(student, conversationId);
         String token = UUID.randomUUID().toString(), key = lockKey(c.id);
         if (!Boolean.TRUE.equals(
-                redis.opsForValue().setIfAbsent(key, token, Duration.ofMinutes(5))))
+                redis.opsForValue().setIfAbsent(key, token, Duration.ofMinutes(5)))) {
             throw ApiException.conflict("该会话正在生成回复，请稍后再试");
+        }
         long start = System.nanoTime();
         try {
             var recent =
@@ -170,8 +179,9 @@ public class ConversationServiceImpl implements ConversationService {
             AssistantReply reply = assistant.ask(student, question, history);
             append(c.id, "assistant", reply.answer(), json.writeValueAsString(reply));
             c.updatedAt = LocalDateTime.now();
-            if (c.title.equals("新对话"))
+            if (c.title.equals("新对话")) {
                 c.title = question.substring(0, Math.min(36, question.length()));
+            }
             conversations.updateById(c);
             audit(c, reply, (System.nanoTime() - start) / 1_000_000);
             return new ChatReply(
@@ -241,7 +251,9 @@ public class ConversationServiceImpl implements ConversationService {
         var list = requests.selectList(new QueryWrapper<AiRequestLog>().ge("created_at", since));
         var logs = toolLogs.selectList(new QueryWrapper<AiToolLog>().ge("created_at", since));
         Map<String, List<AiToolLog>> grouped = new HashMap<>();
-        for (var l : logs) grouped.computeIfAbsent(l.toolName, k -> new ArrayList<>()).add(l);
+        for (var l : logs) {
+            grouped.computeIfAbsent(l.toolName, k -> new ArrayList<>()).add(l);
+        }
         var stats =
                 grouped.entrySet().stream()
                         .map(

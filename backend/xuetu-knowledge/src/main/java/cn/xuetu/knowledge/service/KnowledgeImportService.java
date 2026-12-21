@@ -13,11 +13,11 @@ public interface KnowledgeImportService {
 
     List<Long> pendingJobs();
 
-    boolean claim(long id);
+    Integer claim(long id);
 
-    void process(long id);
+    void process(long id, int attempt);
 
-    void fail(long id, String reason);
+    void fail(long id, int attempt, String reason);
 
     void recoverStaleJobs();
 }

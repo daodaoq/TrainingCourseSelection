@@ -53,6 +53,8 @@ services:
         condition: service_started
     environment:
       TZ: Asia/Shanghai
+      FORWARD_HEADERS_STRATEGY: NATIVE
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-xuetu}

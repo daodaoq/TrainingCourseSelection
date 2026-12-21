@@ -9,6 +9,7 @@ import cn.xuetu.common.contract.CouponPolicy;
 import cn.xuetu.common.contract.NotificationPublisher;
 import cn.xuetu.common.contract.OrderLedger;
 import cn.xuetu.common.contract.SeatQueuePolicy;
+import cn.xuetu.common.dto.PriceQuote;
 import cn.xuetu.common.exception.ApiException;
 import cn.xuetu.enrollment.dto.EnrollmentEligibility;
 import cn.xuetu.enrollment.dto.OrderView;
@@ -21,9 +22,13 @@ import cn.xuetu.learning.service.LearningService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,7 +70,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     private EnrollmentOrder owned(long student, long id) {
         var o = orders.selectById(id);
-        if (o == null || o.studentId != student) throw ApiException.missing("报名订单不存在");
+        if (o == null || o.studentId != student) {
+            throw ApiException.missing("报名订单不存在");
+        }
         return o;
     }
 
@@ -77,14 +84,61 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     public List<OrderView> list(long student, String status) {
         var q = new QueryWrapper<EnrollmentOrder>().eq("student_id", student);
-        if (status != null && !status.isBlank()) q.eq("status", status);
-        return orders.selectList(q.orderByDesc("created_at", "id")).stream()
-                .map(this::view)
+        if (status != null && !status.isBlank()) {
+            q.eq("status", status);
+        }
+        return views(orders.selectList(q.orderByDesc("created_at", "id")));
+    }
+
+    @Override
+    public Map<Long, OrderView> viewsByIds(Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return views(orders.selectByIds(ids)).stream()
+                .collect(Collectors.toMap(OrderView::id, Function.identity()));
+    }
+
+    private List<OrderView> views(List<EnrollmentOrder> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var classViews = catalog.classViews(rows.stream().map(o -> o.classId).distinct().toList());
+        var prices =
+                coupons.orderPrices(
+                        rows.stream().collect(Collectors.toMap(o -> o.id, o -> o.amount)));
+        var byOrder =
+                events
+                        .selectList(
+                                new QueryWrapper<OrderEvent>()
+                                        .in("order_id", rows.stream().map(o -> o.id).toList())
+                                        .orderByAsc("created_at", "id"))
+                        .stream()
+                        .collect(Collectors.groupingBy(event -> event.orderId));
+        return rows.stream()
+                .map(
+                        o ->
+                                view(
+                                        o,
+                                        classViews.get(o.classId),
+                                        prices.get(o.id),
+                                        byOrder.getOrDefault(o.id, List.of())))
                 .toList();
     }
 
     private OrderView view(EnrollmentOrder o) {
-        var c = catalog.classView(o.classId);
+        return view(
+                o,
+                catalog.classView(o.classId),
+                coupons.orderPrice(o.id, o.amount),
+                events.selectList(
+                        new QueryWrapper<OrderEvent>()
+                                .eq("order_id", o.id)
+                                .orderByAsc("created_at", "id")));
+    }
+
+    private OrderView view(
+            EnrollmentOrder o, ClassView c, PriceQuote price, List<OrderEvent> orderEvents) {
         boolean upcoming = c.startDate().isAfter(LocalDate.now()),
                 pending = "PENDING".equals(o.status),
                 paid = "PAID".equals(o.status);
@@ -103,7 +157,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 c.startDate(),
                 c.endDate(),
                 o.amount,
-                coupons.orderPrice(o.id, o.amount),
+                price,
                 o.status,
                 o.createdAt,
                 o.paidAt,
@@ -112,10 +166,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 pending,
                 paid && upcoming,
                 paid && upcoming,
-                events.selectList(
-                        new QueryWrapper<OrderEvent>()
-                                .eq("order_id", o.id)
-                                .orderByAsc("created_at", "id")));
+                orderEvents);
     }
 
     private boolean hasActive(long student, long course) {
@@ -128,9 +179,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     private void checkClass(TrainingClass c) {
-        if (c == null) throw ApiException.missing("班级不存在");
-        if (!c.startDate.isAfter(LocalDate.now())) throw ApiException.conflict("该班级已经开课");
-        if (c.taken >= c.capacity) throw ApiException.conflict("该班级学位已满");
+        if (c == null) {
+            throw ApiException.missing("班级不存在");
+        }
+        if (!c.startDate.isAfter(LocalDate.now())) {
+            throw ApiException.conflict("该班级已经开课");
+        }
+        if (c.taken >= c.capacity) {
+            throw ApiException.conflict("该班级学位已满");
+        }
     }
 
     @Override
@@ -138,8 +195,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         try {
             var c = catalog.trainingClass(classId);
             checkClass(c);
-            if (hasActive(student, c.courseId))
+            if (hasActive(student, c.courseId)) {
                 return new EnrollmentEligibility(false, "您已报名该课程，请查看报名记录");
+            }
             String restriction =
                     queue.reservationRestriction(student, classId, c.capacity - c.taken);
             return restriction == null
@@ -174,7 +232,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         students.lock(student);
         var c = classes.lock(classId);
         checkClass(c);
-        if (hasActive(student, c.courseId)) throw ApiException.conflict("您已报名该课程，请查看报名记录");
+        if (hasActive(student, c.courseId)) {
+            throw ApiException.conflict("您已报名该课程，请查看报名记录");
+        }
         queue.checkReservation(student, classId, c.capacity - c.taken);
         var course = catalog.course(c.courseId);
         var quote = coupons.reserve(student, course.id, course.price, couponId);
@@ -206,11 +266,16 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public OrderView pay(long student, long orderId) {
         students.lock(student);
         var o = owned(student, orderId);
-        if (!"PENDING".equals(o.status)) throw ApiException.conflict("仅待缴费订单可以缴费");
-        if (!o.createdAt.plusHours(48).isAfter(LocalDateTime.now()))
+        if (!"PENDING".equals(o.status)) {
+            throw ApiException.conflict("仅待缴费订单可以缴费");
+        }
+        if (!o.createdAt.plusHours(48).isAfter(LocalDateTime.now())) {
             throw ApiException.conflict("订单已超过 48 小时缴费期限");
+        }
         var c = classes.lock(o.classId);
-        if (!c.startDate.isAfter(LocalDate.now())) throw ApiException.conflict("班级已经开课，请取消待缴费订单");
+        if (!c.startDate.isAfter(LocalDate.now())) {
+            throw ApiException.conflict("班级已经开课，请取消待缴费订单");
+        }
         o.status = "PAID";
         o.paidAt = LocalDateTime.now();
         orders.updateById(o);
@@ -226,7 +291,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public OrderView cancel(long student, long orderId) {
         students.lock(student);
         var o = owned(student, orderId);
-        if (!"PENDING".equals(o.status)) throw ApiException.conflict("仅待缴费订单可以取消");
+        if (!"PENDING".equals(o.status)) {
+            throw ApiException.conflict("仅待缴费订单可以取消");
+        }
         var c = classes.lock(o.classId);
         release(c);
         o.status = "CANCELLED";
@@ -240,7 +307,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public List<ClassView> transferOptions(long student, long orderId) {
         var o = owned(student, orderId);
         var old = catalog.trainingClass(o.classId);
-        if (!"PAID".equals(o.status) || !old.startDate.isAfter(LocalDate.now())) return List.of();
+        if (!"PAID".equals(o.status) || !old.startDate.isAfter(LocalDate.now())) {
+            return List.of();
+        }
         return catalog.plans(o.courseId, null, "OPEN", null).stream()
                 .filter(
                         c ->
@@ -256,17 +325,21 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public OrderView transfer(long student, long orderId, long targetId) {
         students.lock(student);
         var o = owned(student, orderId);
-        if (!"PAID".equals(o.status) || o.classId == targetId)
+        if (!"PAID".equals(o.status) || o.classId == targetId) {
             throw ApiException.conflict("请选择已缴费订单和其他班级");
+        }
         long oldId = o.classId;
         TrainingClass first = classes.lock(Math.min(oldId, targetId));
         TrainingClass second = classes.lock(Math.max(oldId, targetId));
         TrainingClass old = oldId < targetId ? first : second,
                 target = oldId < targetId ? second : first;
-        if (old == null || !old.startDate.isAfter(LocalDate.now()))
+        if (old == null || !old.startDate.isAfter(LocalDate.now())) {
             throw ApiException.conflict("原班级已开课，不能转班");
+        }
         checkClass(target);
-        if (!target.courseId.equals(o.courseId)) throw ApiException.bad("只能转入同一课程的班级");
+        if (!target.courseId.equals(o.courseId)) {
+            throw ApiException.bad("只能转入同一课程的班级");
+        }
         queue.checkReservation(student, targetId, target.capacity - target.taken);
         release(old);
         target.taken++;
@@ -285,8 +358,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         students.lock(student);
         var o = owned(student, orderId);
         var c = classes.lock(o.classId);
-        if (!"PAID".equals(o.status) || !c.startDate.isAfter(LocalDate.now()))
+        if (!"PAID".equals(o.status) || !c.startDate.isAfter(LocalDate.now())) {
             throw ApiException.conflict("仅未开课的已缴费订单可以退费");
+        }
         release(c);
         o.status = "REFUNDED";
         o.refundedAt = LocalDateTime.now();
@@ -299,7 +373,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     private void release(TrainingClass c) {
-        if (c.taken <= 0) throw ApiException.conflict("学位记录异常，请联系教务");
+        if (c.taken <= 0) {
+            throw ApiException.conflict("学位记录异常，请联系教务");
+        }
         c.taken--;
         classes.updateById(c);
         queue.seatsChanged(c.id, c.capacity - c.taken);
@@ -320,8 +396,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public void expire(long student, long orderId) {
         students.lock(student);
         var o = owned(student, orderId);
-        if (!"PENDING".equals(o.status) || o.createdAt.plusHours(48).isAfter(LocalDateTime.now()))
+        if (!"PENDING".equals(o.status) || o.createdAt.plusHours(48).isAfter(LocalDateTime.now())) {
             return;
+        }
         var c = classes.lock(o.classId);
         release(c);
         o.status = "EXPIRED";

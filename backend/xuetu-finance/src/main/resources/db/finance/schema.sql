@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS payment_transaction (
  student_id BIGINT NOT NULL, order_id BIGINT NOT NULL, order_no VARCHAR(40) NOT NULL,
  type VARCHAR(20) NOT NULL, amount DECIMAL(10,2) NOT NULL, channel VARCHAR(30) NOT NULL, created_at DATETIME NOT NULL,
  UNIQUE KEY uq_order_transaction(order_id,type), FOREIGN KEY(student_id) REFERENCES student(id), FOREIGN KEY(order_id) REFERENCES enrollment_order(id),
- INDEX idx_transaction_student(student_id,created_at)
+ INDEX idx_transaction_student(student_id,created_at), INDEX idx_transaction_created(created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS invoice_request (

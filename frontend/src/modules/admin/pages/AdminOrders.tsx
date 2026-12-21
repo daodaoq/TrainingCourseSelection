@@ -1,27 +1,22 @@
 import { Eye } from 'lucide-react'
 import { useState } from 'react'
-import { api, dateTime, money } from '../../../shared/api'
+import { dateTime, money } from '../../../shared/api'
+import { Pagination } from '../../../shared/Pagination'
 import { Badge, LoadState, Modal, PageHeader } from '../../../shared/ui'
-import { useRequest } from '../../../shared/useRequest'
-import { AdminOrder, Filter, matches, Table } from '../components/AdminPageShared'
+import { AdminOrder, Filter, Table } from '../components/AdminPageShared'
+import { useAdminRecords } from '../hooks/useAdminRecords'
 
 export function AdminOrders() {
-  const r = useRequest(() => api<AdminOrder[]>('/admin/orders')),
-    [keyword, setKeyword] = useState(''),
-    [status, setStatus] = useState(''),
-    [detail, setDetail] = useState<AdminOrder>()
-  const rows = (r.data || []).filter(
-    (a) =>
-      (!status || a.order.status === status) &&
-      matches(keyword, a.studentName, a.username, a.order.courseTitle, a.order.orderNo),
-  )
+  const r = useAdminRecords<AdminOrder>('/admin/orders/page')
+  const [detail, setDetail] = useState<AdminOrder>()
+  const rows = r.data?.items || []
   return (
     <>
       <PageHeader title="报名订单" description="查询所有学员报名状态、模拟缴费金额及业务事件。" />
       <Filter
-        value={keyword}
-        onChange={setKeyword}
-        count={rows.length}
+        value={r.keyword}
+        onChange={r.setKeyword}
+        count={r.data?.total || 0}
         placeholder="搜索学员、课程、订单号…"
       />
       <div className="pills admin-status">
@@ -34,8 +29,8 @@ export function AdminOrders() {
         ].map(([k, v]) => (
           <button
             key={k}
-            className={'pill ' + (status === k ? 'selected' : '')}
-            onClick={() => setStatus(k)}
+            className={'pill ' + (r.status === k ? 'selected' : '')}
+            onClick={() => r.setStatus(k)}
           >
             {v}
           </button>
@@ -70,6 +65,14 @@ export function AdminOrders() {
             </tr>
           ))}
         </Table>
+        {r.data && (
+          <Pagination
+            page={r.data.page}
+            totalPages={r.data.totalPages}
+            total={r.data.total}
+            onChange={r.setPage}
+          />
+        )}
       </LoadState>
       {detail && (
         <Modal

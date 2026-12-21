@@ -126,7 +126,9 @@ public class InstructorServiceImpl implements InstructorService {
         var teacher = locked(id);
         students.lock(teacher.accountId);
         AccountSetting setting = settings.lock(teacher.accountId);
-        if (setting == null) throw ApiException.missing("讲师账号配置不存在");
+        if (setting == null) {
+            throw ApiException.missing("讲师账号配置不存在");
+        }
         if (setting.enabled != active) {
             setting.enabled = active;
             setting.sessionVersion++;
@@ -143,9 +145,13 @@ public class InstructorServiceImpl implements InstructorService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public InstructorView assign(long instructorId, long classId) {
         var training = classes.lock(classId);
-        if (training == null) throw ApiException.missing("班级不存在");
+        if (training == null) {
+            throw ApiException.missing("班级不存在");
+        }
         var teacher = locked(instructorId);
-        if (!"ACTIVE".equals(teacher.status)) throw ApiException.conflict("讲师已停用，无法分配");
+        if (!"ACTIVE".equals(teacher.status)) {
+            throw ApiException.conflict("讲师已停用，无法分配");
+        }
         schedule.checkAssignment(instructorId, classId);
         InstructorClass link = links.selectById(classId);
         if (link == null) {
@@ -168,7 +174,9 @@ public class InstructorServiceImpl implements InstructorService {
     @Transactional
     public void unassign(long classId) {
         var training = classes.lock(classId);
-        if (training == null) throw ApiException.missing("班级不存在");
+        if (training == null) {
+            throw ApiException.missing("班级不存在");
+        }
         links.update(
                 null,
                 new UpdateWrapper<InstructorClass>()
@@ -215,14 +223,17 @@ public class InstructorServiceImpl implements InstructorService {
     private Instructor requireInstructor(long accountId) {
         Instructor teacher =
                 instructors.selectOne(new QueryWrapper<Instructor>().eq("account_id", accountId));
-        if (teacher == null || !"ACTIVE".equals(teacher.status))
+        if (teacher == null || !"ACTIVE".equals(teacher.status)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "讲师账号不可用");
+        }
         return teacher;
     }
 
     private Instructor locked(long id) {
         Instructor teacher = instructors.lock(id);
-        if (teacher == null) throw ApiException.missing("讲师不存在");
+        if (teacher == null) {
+            throw ApiException.missing("讲师不存在");
+        }
         return teacher;
     }
 

@@ -68,8 +68,13 @@ export function Layout() {
         .catch(() => {})
     void refresh()
     window.addEventListener('xuetu-notification-change', refresh)
-    const timer = setInterval(refresh, 30000)
+    const refreshVisible = () => {
+      if (!document.hidden) void refresh()
+    }
+    const timer = setInterval(refreshVisible, 30000)
+    document.addEventListener('visibilitychange', refreshVisible)
     return () => {
+      document.removeEventListener('visibilitychange', refreshVisible)
       window.removeEventListener('xuetu-notification-change', refresh)
       clearInterval(timer)
     }

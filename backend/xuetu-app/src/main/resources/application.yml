@@ -1,5 +1,6 @@
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:NONE}
   servlet:
     encoding:
       charset: UTF-8
@@ -7,6 +8,10 @@ server:
 spring:
   application:
     name: xuetu-assistant
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 60s
   servlet:
     multipart:
       max-file-size: 8MB
@@ -76,6 +81,7 @@ spring:
       api-key: ${DASHSCOPE_API_KEY:local-demo}
       base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
       embedding:
+        timeout: 25s
         options:
           model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}
           dimensions: ${DASHSCOPE_EMBEDDING_DIMENSIONS:1024}
@@ -87,6 +93,7 @@ mybatis-plus:
   global-config:
     banner: false
 app:
+  session-cookie-secure: ${SESSION_COOKIE_SECURE:false}
   deepseek-key: "${DEEPSEEK_API_KEY:}"
   dashscope-key: "${DASHSCOPE_API_KEY:}"
   embedding-model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}

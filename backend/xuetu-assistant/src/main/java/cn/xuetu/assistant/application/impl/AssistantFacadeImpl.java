@@ -42,7 +42,9 @@ public class AssistantFacadeImpl implements AssistantFacade {
     public ActionConfirmationResult confirm(long studentId, ActionConfirmationRequest request) {
         // Validate the conversation before consuming the Redis token.
         Long conversationId = request.conversationId();
-        if (conversationId != null) conversations.detail(studentId, conversationId);
+        if (conversationId != null) {
+            conversations.detail(studentId, conversationId);
+        }
 
         Object result = actions.confirm(studentId, request.token());
         boolean historyRecorded = false;

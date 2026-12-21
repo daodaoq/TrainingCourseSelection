@@ -17,6 +17,9 @@ try {
     node (Join-Path $PSScriptRoot 'concurrency-test.mjs') $base
     if ($LASTEXITCODE -ne 0) { throw "Concurrency tests failed" }
 
+    node (Join-Path $PSScriptRoot 'knowledge-recovery-test.mjs') $base $project
+    if ($LASTEXITCODE -ne 0) { throw "Knowledge recovery tests failed" }
+
     Write-Host "All isolated API checks passed." -ForegroundColor Green
 } finally {
     if ($Keep) {

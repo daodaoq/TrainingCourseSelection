@@ -7,14 +7,6 @@ export type AdminOrder = { studentName: string; username: string; order: Order }
 
 export type AdminLearningEntry = { studentName: string; username: string; record: Learning }
 
-export type Student = {
-  id: number
-  username: string
-  displayName: string
-  phone: string
-  email: string
-}
-
 export type AdminSummary = {
   students: number
   courses: number

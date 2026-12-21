@@ -22,13 +22,21 @@ public final class TextChunker {
                         break;
                     }
                 }
-                if (Character.isHighSurrogate(clean.charAt(end - 1))) end--;
+                if (Character.isHighSurrogate(clean.charAt(end - 1))) {
+                    end--;
+                }
             }
             String piece = clean.substring(start, end).strip();
-            if (!piece.isEmpty()) chunks.add(piece);
-            if (end == clean.length()) break;
+            if (!piece.isEmpty()) {
+                chunks.add(piece);
+            }
+            if (end == clean.length()) {
+                break;
+            }
             start = Math.max(start + 1, end - OVERLAP);
-            if (Character.isLowSurrogate(clean.charAt(start))) start++;
+            if (Character.isLowSurrogate(clean.charAt(start))) {
+                start++;
+            }
         }
         return List.copyOf(chunks);
     }

@@ -2,6 +2,7 @@ package cn.xuetu.knowledge.infrastructure;
 
 import cn.xuetu.knowledge.service.EmbeddingService;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +25,9 @@ public class QdrantStore {
         factory.setConnectTimeout(Duration.ofSeconds(4));
         factory.setReadTimeout(Duration.ofSeconds(15));
         var builder = RestClient.builder().baseUrl(url).requestFactory(factory);
-        if (!key.isBlank()) builder.defaultHeader("api-key", key);
+        if (!key.isBlank()) {
+            builder.defaultHeader("api-key", key);
+        }
         this.client = builder.build();
         this.embeddings = embeddings;
     }
@@ -56,28 +59,46 @@ public class QdrantStore {
                 .toBodilessEntity();
     }
 
-    public boolean hasFingerprint(String pointId, String fingerprint) {
-        try {
-            Map<String, Object> result =
-                    client.get()
-                            .uri(path() + "/points/" + pointId)
-                            .retrieve()
-                            .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-            if (result == null
-                    || !(result.get("result") instanceof Map<?, ?> point)
-                    || !(point.get("payload") instanceof Map<?, ?> payload)) return false;
-            return fingerprint.equals(payload.get("fingerprint"));
-        } catch (HttpClientErrorException.NotFound e) {
-            return false;
+    public Map<String, String> fingerprints(List<String> ids) {
+        Map<String, Object> response =
+                client.post()
+                        .uri(path() + "/points")
+                        .body(
+                                Map.of(
+                                        "ids",
+                                        ids,
+                                        "with_payload",
+                                        List.of("fingerprint"),
+                                        "with_vector",
+                                        false))
+                        .retrieve()
+                        .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        Map<String, String> result = new HashMap<>();
+        if (response != null && response.get("result") instanceof List<?> points) {
+            for (Object value : points) {
+                if (value instanceof Map<?, ?> point
+                        && point.get("payload") instanceof Map<?, ?> payload
+                        && payload.get("fingerprint") instanceof String fingerprint) {
+                    result.put(String.valueOf(point.get("id")), fingerprint);
+                }
+            }
         }
+        return result;
     }
 
     public void remove(long documentId) {
-        client.post()
-                .uri(path() + "/points/delete?wait=true")
-                .body(Map.of("filter", Map.of("must", List.of(match("documentId", documentId)))))
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            client.post()
+                    .uri(path() + "/points/delete?wait=true")
+                    .body(
+                            Map.of(
+                                    "filter",
+                                    Map.of("must", List.of(match("documentId", documentId)))))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound exception) {
+            // A missing collection contains no points to remove.
+        }
     }
 
     private Map<String, Object> match(String key, long value) {
@@ -102,7 +123,9 @@ public class QdrantStore {
                         .body(body)
                         .retrieve()
                         .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-        if (response == null) return List.of();
+        if (response == null) {
+            return List.of();
+        }
         return (List<Map<String, Object>>) response.getOrDefault("result", List.of());
     }
 }
