@@ -17,6 +17,9 @@ try {
     node (Join-Path $PSScriptRoot 'concurrency-test.mjs') $base
     if ($LASTEXITCODE -ne 0) { throw "Concurrency tests failed" }
 
+    node (Join-Path $PSScriptRoot 'middleware-test.mjs') $base $project
+    if ($LASTEXITCODE -ne 0) { throw "Middleware tests failed" }
+
     node (Join-Path $PSScriptRoot 'knowledge-recovery-test.mjs') $base $project
     if ($LASTEXITCODE -ne 0) { throw "Knowledge recovery tests failed" }
 

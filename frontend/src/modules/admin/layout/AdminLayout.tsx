@@ -7,6 +7,9 @@ import {
   Database,
   FileQuestion,
   GraduationCap,
+  HardDrive,
+  Activity,
+  Server,
   LayoutDashboard,
   LibraryBig,
   ListOrdered,
@@ -34,6 +37,7 @@ const groups = [
       { path: 'courses', label: '课程管理', icon: LibraryBig },
       { path: 'classes', label: '班级管理', icon: CalendarDays },
       { path: 'orders', label: '报名订单', icon: ClipboardList },
+      { path: 'order-events', label: '订单轨迹检索', icon: Activity },
       { path: 'waitlist', label: '候补队列', icon: ListOrdered },
     ],
   },
@@ -60,6 +64,7 @@ const groups = [
     label: '智能服务',
     items: [
       { path: 'knowledge', label: '官方知识库', icon: Database },
+      { path: 'files', label: '官方文件管理', icon: HardDrive },
       { path: 'ai', label: 'AI 运行分析', icon: ChartNoAxesCombined },
     ],
   },
@@ -68,6 +73,7 @@ const groups = [
     items: [
       { path: 'students', label: '学员账号', icon: Users },
       { path: 'audit', label: '操作审计', icon: ScrollText },
+      { path: 'middleware', label: '中间件运行中心', icon: Server },
     ],
   },
 ]

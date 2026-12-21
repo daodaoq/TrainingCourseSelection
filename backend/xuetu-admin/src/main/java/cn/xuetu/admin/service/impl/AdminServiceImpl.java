@@ -15,6 +15,8 @@ import cn.xuetu.common.contract.InstructorSchedulePolicy;
 import cn.xuetu.common.contract.SeatQueuePolicy;
 import cn.xuetu.common.dto.PageQuery;
 import cn.xuetu.common.exception.ApiException;
+import cn.xuetu.messaging.contract.EventRoutes;
+import cn.xuetu.messaging.service.EventOutbox;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.time.LocalDate;
 import java.util.List;
@@ -31,6 +33,7 @@ public class AdminServiceImpl implements AdminService {
     private final AdminRecordMapper recordMapper;
     private final SeatQueuePolicy queue;
     private final InstructorSchedulePolicy instructorSchedule;
+    private final EventOutbox outbox;
 
     public AdminServiceImpl(
             CourseMapper courses,
@@ -39,7 +42,8 @@ public class AdminServiceImpl implements AdminService {
             AdminQueryFacade queries,
             AdminRecordMapper recordMapper,
             SeatQueuePolicy queue,
-            InstructorSchedulePolicy instructorSchedule) {
+            InstructorSchedulePolicy instructorSchedule,
+            EventOutbox outbox) {
         this.courses = courses;
         this.classes = classes;
         this.catalog = catalog;
@@ -47,6 +51,7 @@ public class AdminServiceImpl implements AdminService {
         this.recordMapper = recordMapper;
         this.queue = queue;
         this.instructorSchedule = instructorSchedule;
+        this.outbox = outbox;
     }
 
     @Override
@@ -99,6 +104,7 @@ public class AdminServiceImpl implements AdminService {
         } else {
             courses.updateById(c);
         }
+        outbox.publish(EventRoutes.COURSE_INDEX, c.id);
         return c;
     }
 
@@ -166,6 +172,7 @@ public class AdminServiceImpl implements AdminService {
         }
         try {
             courses.deleteById(id);
+            outbox.publish(EventRoutes.COURSE_INDEX, id);
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
             throw ApiException.conflict("存在相关业务记录，不能删除课程");
         }

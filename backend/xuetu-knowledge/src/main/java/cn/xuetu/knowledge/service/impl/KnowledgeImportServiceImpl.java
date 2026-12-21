@@ -9,6 +9,9 @@ import cn.xuetu.knowledge.infrastructure.KnowledgeDocumentLifecycle;
 import cn.xuetu.knowledge.infrastructure.KnowledgeVectorIndex;
 import cn.xuetu.knowledge.mapper.KnowledgeImportJobMapper;
 import cn.xuetu.knowledge.service.KnowledgeImportService;
+import cn.xuetu.messaging.contract.EventRoutes;
+import cn.xuetu.messaging.service.EventOutbox;
+import cn.xuetu.storage.service.ObjectStorageService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.time.LocalDateTime;
@@ -29,18 +32,24 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
     private final KnowledgeDocumentLifecycle documents;
     private final KnowledgeVectorIndex index;
     private final TransactionTemplate transactions;
+    private final ObjectStorageService storage;
+    private final EventOutbox outbox;
 
     public KnowledgeImportServiceImpl(
             KnowledgeImportJobMapper jobs,
             DocumentParser parser,
             KnowledgeDocumentLifecycle documents,
             KnowledgeVectorIndex index,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            ObjectStorageService storage,
+            EventOutbox outbox) {
         this.jobs = jobs;
         this.parser = parser;
         this.documents = documents;
         this.index = index;
         this.transactions = new TransactionTemplate(transactionManager);
+        this.storage = storage;
+        this.outbox = outbox;
     }
 
     @Override
@@ -56,8 +65,15 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
         } finally {
             parsingSlots.release();
         }
-        return Objects.requireNonNull(
-                transactions.execute(status -> createJob(ownerId, parsed, title)));
+        var original = storage.archive(ownerId, ObjectStorageService.KNOWLEDGE_IMPORT, file);
+        try {
+            return Objects.requireNonNull(
+                    transactions.execute(
+                            status -> createJob(ownerId, parsed, title, original.id())));
+        } catch (RuntimeException exception) {
+            storage.discardImport(ownerId, original.id());
+            throw exception;
+        }
     }
 
     private void checkQuota(long ownerId) {
@@ -76,11 +92,12 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
     }
 
     private ImportJobView createJob(
-            long ownerId, DocumentParser.ParsedDocument parsed, String title) {
+            long ownerId, DocumentParser.ParsedDocument parsed, String title, long fileId) {
         lockQuota(ownerId);
         checkQuota(ownerId);
         KnowledgeImportJob job = new KnowledgeImportJob();
         job.ownerId = ownerId;
+        job.fileId = fileId;
         String label = title == null || title.isBlank() ? parsed.fileName() : title.strip();
         job.title = label.substring(0, Math.min(label.length(), 160));
         job.source = parsed.fileName();
@@ -94,6 +111,7 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
         job.createdAt = LocalDateTime.now();
         job.updatedAt = job.createdAt;
         jobs.insert(job);
+        outbox.publish(EventRoutes.KNOWLEDGE_IMPORT, job.id);
         return view(job);
     }
 
@@ -114,6 +132,7 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
                                         "status",
                                         "attempts",
                                         "document_id",
+                                        "file_id",
                                         "error_message",
                                         "created_at",
                                         "updated_at")
@@ -140,6 +159,7 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
         job.errorMessage = "";
         job.updatedAt = LocalDateTime.now();
         jobs.updateById(job);
+        outbox.publish(EventRoutes.KNOWLEDGE_IMPORT, job.id);
         return view(job);
     }
 
@@ -272,6 +292,7 @@ public class KnowledgeImportServiceImpl implements KnowledgeImportService {
                 job.status,
                 job.attempts,
                 "SUCCEEDED".equals(job.status) ? job.documentId : null,
+                job.fileId,
                 job.errorMessage,
                 job.createdAt,
                 job.updatedAt);

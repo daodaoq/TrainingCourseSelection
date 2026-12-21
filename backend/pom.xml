@@ -20,7 +20,10 @@
     <modules>
         <module>xuetu-common</module>
         <module>xuetu-auth</module>
+        <module>xuetu-storage</module>
+        <module>xuetu-messaging</module>
         <module>xuetu-catalog</module>
+        <module>xuetu-search</module>
         <module>xuetu-learning</module>
         <module>xuetu-enrollment</module>
         <module>xuetu-waitlist</module>
@@ -39,6 +42,21 @@
     </modules>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-storage</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-search</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>

@@ -1,8 +1,8 @@
 # 学途无忧 · 培训课程报名助手
 
-> 当前本地预览分支使用黑白主题；原褐绿配色可在 main 分支查看。[黑白预览说明](docs/黑白主题预览.md)。
+> 当前界面使用简约黑白主题和原创线条插画。[黑白预览说明](docs/黑白主题预览.md)。
 
-面向职业教育与技能培训的综合实训系统。学员探索课程、报名缴费、参与教学与考试；讲师管理本人授课班级；教务负责培训运营、质量反馈和知识库。系统还提供基于 DeepSeek 的自然语言业务助手，以及使用阿里云 Embedding、Qdrant 的 RAG 知识检索。
+面向职业教育与技能培训的综合实训系统。学员探索课程、报名缴费、参与教学与考试；讲师管理本人授课班级；教务负责培训运营、质量反馈和知识库。系统还提供基于 DeepSeek 的自然语言业务助手，以及使用阿里云 Embedding、Qdrant 和 Elasticsearch 的混合 RAG 知识检索（关键词 + 向量，RRF 排序）。
 
 ## 快速启动
 
@@ -30,8 +30,8 @@ docker compose ps
 ## 技术栈
 
 - Java 17+（Docker JDK 21）、Spring Boot 4.1.4、Spring AI 2.0.4、MyBatis-Plus 3.5.19；Maven Reactor 多模块。
-- React 19、TypeScript、Vite、React Router、Lucide、React Markdown；三端独立布局，白灰底搭配局部浅褐绿与原创 SVG 线稿插画。
-- MySQL 8.4 保存业务数据；Redis 7 保存登录会话、AI 一次性操作卡及对话并发锁；Qdrant 1.12.5 保存知识向量。
+- React 19、TypeScript、Vite、React Router、Lucide、React Markdown；三端独立布局，简约黑白与原创 SVG 线稿插画。
+- MySQL 8.4 保存业务数据；Redis 7 保存登录会话、AI 一次性操作卡及对话并发锁；Qdrant 1.12.5 保存知识向量；Elasticsearch 8.15.3 负责课程、知识片段及订单轨迹全文索引；MinIO 保存文件原件；RabbitMQ 4.1 负责事务消息、导入索引和业务通知。
 - DeepSeek Chat；阿里云百炼 text-embedding-v3；PDFBox、Apache POI 负责文档解析。
 
 ## Maven 子模块
@@ -42,6 +42,9 @@ docker compose ps
 | --- | --- |
 | xuetu-common | 公共契约、分页模型、统一错误、请求 ID、健康检查 |
 | xuetu-auth | 注册登录、Redis 会话、角色、账号资料及启停 |
+| xuetu-storage | MinIO 私有对象存储、文件元数据、资料库及授权下载 |
+| xuetu-messaging | RabbitMQ 持久化队列、事务 Outbox、发布确认、失败重投和事件运营监控 |
+| xuetu-search | Elasticsearch 课程检索、知识片段 BM25、订单轨迹索引及故障回退 |
 | xuetu-catalog | 课程分类、课程体系、班级与实际学位、课程详情聚合 |
 | xuetu-learning | 学习档案、进度及报名变更后的档案维护 |
 | xuetu-enrollment | 报名订单、缴费、取消、转班、退费、订单事件与班级名册 |
@@ -53,7 +56,7 @@ docker compose ps
 | xuetu-marketing | 优惠活动、库存领取、优惠试算、占用核销与返还 |
 | xuetu-finance | 模拟交易流水、发票审核、汇总统计、CSV 导出 |
 | xuetu-support | 收藏、站内通知、咨询工单与回复 |
-| xuetu-knowledge | 文件解析、分块、异步索引、Embedding、Qdrant 检索 |
+| xuetu-knowledge | 文件解析、MinIO 原件、RabbitMQ 异步索引、向量与关键词召回及 RRF 重排序 |
 | xuetu-assistant | Spring AI 50 个 Tools、RAG 对话、会话与操作卡、调用审计 |
 | xuetu-admin | 教务配置、跨业务统计和查询、后台操作审计 |
 | xuetu-portal | 学员工作台跨模块数据聚合 |

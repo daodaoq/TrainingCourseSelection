@@ -30,6 +30,20 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
       timeout: 5s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:xuetu}
+    password: ${RABBITMQ_PASSWORD:xuetu_rabbit_local}
+    connection-timeout: 5s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        prefetch: 2
+        default-requeue-rejected: false
   sql:
     init:
       mode: always
@@ -50,6 +64,8 @@ spring:
         - classpath:db/assessment/schema.sql
         - classpath:db/marketing/schema.sql
         - classpath:db/finance/schema.sql
+        - classpath:db/storage/schema.sql
+        - classpath:db/messaging/schema.sql
         - classpath:db/knowledge/import-schema.sql
         - classpath:db/instructor/schema.sql
         - classpath:db/evaluation/schema.sql
@@ -94,6 +110,16 @@ mybatis-plus:
     banner: false
 app:
   session-cookie-secure: ${SESSION_COOKIE_SECURE:false}
+  storage:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:xuetuadmin}
+    secret-key: ${MINIO_SECRET_KEY:xuetu_minio_local}
+    bucket: ${MINIO_BUCKET:xuetu-files}
+  search:
+    url: ${ELASTICSEARCH_URL:http://localhost:9200}
+    index: ${ELASTICSEARCH_INDEX:xuetu_courses_v1}
+    knowledge-index: ${ELASTICSEARCH_KNOWLEDGE_INDEX:xuetu_knowledge_chunks_v1}
+    order-index: ${ELASTICSEARCH_ORDER_INDEX:xuetu_order_events_v1}
   deepseek-key: "${DEEPSEEK_API_KEY:}"
   dashscope-key: "${DASHSCOPE_API_KEY:}"
   embedding-model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}

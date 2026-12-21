@@ -1,0 +1,79 @@
+.storage-intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.storage-intro h2,
+.middleware-card h2,
+.middleware-flow h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.storage-intro p,
+.middleware-flow p {
+  margin: 0;
+  color: var(--muted, #777);
+}
+.storage-intro-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: #f4f4f4;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  color: #222;
+}
+.storage-actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row-actions {
+  margin: 0 0 16px;
+}
+.middleware-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.middleware-card {
+  padding: 20px;
+}
+.middleware-card > svg {
+  margin-bottom: 12px;
+}
+.middleware-card .key-values {
+  margin-top: 14px;
+}
+.middleware-flow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.retrieval-trace {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  color: var(--muted, #777);
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+  .middleware-grid {
+    grid-template-columns: 1fr;
+  }
+  .storage-intro {
+    flex-wrap: wrap;
+  }
+  .storage-intro .grow {
+    min-width: 180px;
+  }
+}

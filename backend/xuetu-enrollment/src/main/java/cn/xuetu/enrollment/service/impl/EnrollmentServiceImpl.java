@@ -19,6 +19,8 @@ import cn.xuetu.enrollment.mapper.OrderEventMapper;
 import cn.xuetu.enrollment.mapper.OrderMapper;
 import cn.xuetu.enrollment.service.EnrollmentService;
 import cn.xuetu.learning.service.LearningService;
+import cn.xuetu.messaging.contract.EventRoutes;
+import cn.xuetu.messaging.service.EventOutbox;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -44,6 +46,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final NotificationPublisher notifications;
     private final CouponPolicy coupons;
     private final OrderLedger ledger;
+    private final EventOutbox outbox;
 
     public EnrollmentServiceImpl(
             OrderMapper orders,
@@ -55,7 +58,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             SeatQueuePolicy queue,
             NotificationPublisher notifications,
             CouponPolicy coupons,
-            OrderLedger ledger) {
+            OrderLedger ledger,
+            EventOutbox outbox) {
         this.orders = orders;
         this.events = events;
         this.classes = classes;
@@ -66,6 +70,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         this.notifications = notifications;
         this.coupons = coupons;
         this.ledger = ledger;
+        this.outbox = outbox;
     }
 
     private EnrollmentOrder owned(long student, long id) {
@@ -215,6 +220,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         e.description = description;
         e.createdAt = LocalDateTime.now();
         events.insert(e);
+        outbox.publish(EventRoutes.ORDER_INDEX, e.id);
         EnrollmentOrder o = orders.selectById(order);
         notifications.publish(
                 o.studentId, "ORDER", "报名订单动态", description + " · " + o.orderNo, "/orders");

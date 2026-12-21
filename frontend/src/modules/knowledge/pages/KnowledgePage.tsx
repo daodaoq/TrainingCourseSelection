@@ -8,9 +8,8 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-  Upload,
 } from 'lucide-react'
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { api, date, message, post } from '../../../shared/api'
 import type { KnowledgeDoc, KnowledgeStatus, SearchResult } from '../../../shared/types'
 import { Empty, LoadState, Modal, useToast } from '../../../shared/ui'
@@ -37,27 +36,11 @@ export function KnowledgePage() {
     [result, setResult] = useState<SearchResult>(),
     [searching, setSearching] = useState(false)
   const [docs, status] = r.data || [[], undefined]
-  async function file(e: ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]
-    if (!f) return
-    try {
-      const text = await f.text()
-      if (text.length > 20000) {
-        toast('文件内容不能超过 20,000 字符', 'error')
-        return
-      }
-      setTitle(f.name.replace(/\.[^.]+$/, ''))
-      setSource(f.name)
-      setBody(text)
-    } catch (err) {
-      toast(message(err), 'error')
-    }
-  }
   async function add() {
     setBusy(true)
     try {
       await post('/knowledge/documents', { title, source, body })
-      toast('文档导入并建立向量索引成功')
+      toast('文档已导入，关键词索引异步同步')
       setImporting(false)
       setTitle('')
       setBody('')
@@ -76,7 +59,7 @@ export function KnowledgePage() {
       await api('/knowledge/documents/' + deleting.id, { method: 'DELETE' })
       setDeleting(undefined)
       r.refresh()
-      toast('个人文档及向量索引已删除')
+      toast('个人文档已删除，向量与关键词索引将同步清理')
     } catch (e) {
       toast(message(e), 'error')
     } finally {
@@ -179,7 +162,7 @@ export function KnowledgePage() {
           <section className="panel knowledge-query-panel">
             <div className="panel-heading">
               <div>
-                <h2>向量检索测试</h2>
+                <h2>混合检索测试</h2>
                 <p>输入问题，查看 Qdrant 实际召回片段</p>
               </div>
               <Search size={21} className="accent" />
@@ -204,7 +187,24 @@ export function KnowledgePage() {
               <div className="search-results">
                 <div className="results-line">
                   <strong>召回 {result.hits.length} 条</strong>
-                  <span>余弦相似度</span>
+                  <span>{result.retrieval.rerankMethod} 相关度</span>
+                </div>
+                <div className="retrieval-trace">
+                  <span className="tag">
+                    向量：
+                    {result.retrieval.vectorAvailable
+                      ? result.retrieval.vectorCandidates + ' 条'
+                      : '暂不可用'}
+                  </span>
+                  <span className="tag">
+                    关键词：
+                    {result.retrieval.keywordAvailable
+                      ? result.retrieval.keywordCandidates + ' 条'
+                      : '暂不可用'}
+                  </span>
+                  <span>
+                    去重后 {result.retrieval.uniqueCandidates} 条 · {result.retrieval.rerankMethod}
+                  </span>
                 </div>
                 {result.hits.length ? (
                   result.hits.map((h, i) => (
@@ -212,7 +212,7 @@ export function KnowledgePage() {
                       <div>
                         <span className="hit-index">{i + 1}</span>
                         <strong>{h.title}</strong>
-                        <span className="score">{(h.score * 100).toFixed(1)}%</span>
+                        <span className="score">{h.score.toFixed(4)}</span>
                       </div>
                       <small>
                         来源：{h.source} · 分块 {h.chunk}
@@ -258,12 +258,9 @@ export function KnowledgePage() {
             </>
           }
         >
-          <label className="upload-box">
-            <Upload size={25} />
-            <strong>点击选择 Markdown 或 TXT 文件</strong>
-            <small>也可以直接粘贴文本 · 最大 20,000 字符</small>
-            <input type="file" accept=".txt,.md,.markdown" onChange={file} />
-          </label>
+          <div className="notice">
+            在此直接粘贴文本（最大 20,000 字符）；需要保留原始文件时请使用文件导入面板。
+          </div>
           <label className="field-label">
             文档标题{' '}
             <input
@@ -327,7 +324,7 @@ export function KnowledgePage() {
             </>
           }
         >
-          <p>删除「{deleting.title}」及对应向量索引？</p>
+          <p>删除「{deleting.title}」及对应检索索引？</p>
         </Modal>
       )}
     </div>

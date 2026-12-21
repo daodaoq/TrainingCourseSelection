@@ -74,6 +74,8 @@ public class AuthInterceptor implements HandlerInterceptor {
                 || path.endsWith("/knowledge/documents")
                 || path.endsWith("/reindex")) {
             rateLimiter.check("knowledge-write", subject, 10, Duration.ofMinutes(1));
+        } else if (path.equals("/api/files") || path.equals("/api/admin/files")) {
+            rateLimiter.check("file-upload", subject, 20, Duration.ofMinutes(1));
         }
     }
 

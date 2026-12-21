@@ -6,6 +6,12 @@ services:
         ports: !reset []
     qdrant:
         ports: !reset []
+    minio:
+        ports: !reset []
+    elasticsearch:
+        ports: !reset []
+    rabbitmq:
+        ports: !reset []
     backend:
         environment:
             DEEPSEEK_API_KEY: local-demo

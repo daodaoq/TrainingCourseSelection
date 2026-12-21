@@ -2,19 +2,24 @@ package cn.xuetu.knowledge.infrastructure;
 
 import cn.xuetu.knowledge.entity.KnowledgeDocument;
 import cn.xuetu.knowledge.mapper.KnowledgeMapper;
+import cn.xuetu.messaging.contract.EventRoutes;
+import cn.xuetu.messaging.service.EventOutbox;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Database-only transitions. The calling service chooses the short transaction boundary. */
 @Component
 public class KnowledgeDocumentLifecycle {
     private final KnowledgeMapper documents;
+    private final EventOutbox outbox;
 
-    public KnowledgeDocumentLifecycle(KnowledgeMapper documents) {
+    public KnowledgeDocumentLifecycle(KnowledgeMapper documents, EventOutbox outbox) {
         this.documents = documents;
+        this.outbox = outbox;
     }
 
     public KnowledgeDocument draft(long owner, String title, String source, String body) {
@@ -33,12 +38,22 @@ public class KnowledgeDocumentLifecycle {
         return documents.selectById(id);
     }
 
+    @Transactional
     public boolean publish(long id) {
-        return transition(id, KnowledgeDocument.PENDING, KnowledgeDocument.READY);
+        boolean changed = transition(id, KnowledgeDocument.PENDING, KnowledgeDocument.READY);
+        if (changed) {
+            outbox.publish(EventRoutes.KNOWLEDGE_INDEX, id);
+        }
+        return changed;
     }
 
+    @Transactional
     public boolean hide(long id, String expectedState) {
-        return transition(id, expectedState, KnowledgeDocument.DELETING);
+        boolean changed = transition(id, expectedState, KnowledgeDocument.DELETING);
+        if (changed && KnowledgeDocument.READY.equals(expectedState)) {
+            outbox.publish(EventRoutes.KNOWLEDGE_INDEX, id);
+        }
+        return changed;
     }
 
     private boolean transition(long id, String from, String to) {

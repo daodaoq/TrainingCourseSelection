@@ -13,6 +13,7 @@ public class KnowledgeImportJob {
     public Long ownerId;
 
     public Long documentId;
+    public Long fileId;
     public String title;
     public String source;
     public String fileName;

@@ -6,23 +6,26 @@ import cn.xuetu.catalog.dto.CourseBrowseQuery;
 import cn.xuetu.catalog.dto.CourseOverview;
 import cn.xuetu.catalog.entity.Course;
 import cn.xuetu.catalog.service.CatalogService;
+import cn.xuetu.catalog.service.CourseSearchGateway;
 import cn.xuetu.common.dto.PageQuery;
 import cn.xuetu.common.dto.PageResult;
 import cn.xuetu.common.exception.ApiException;
 import java.util.Comparator;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CatalogFacadeImpl implements CatalogFacade {
     private final CatalogService catalog;
+    private final Optional<CourseSearchGateway> search;
 
-    public CatalogFacadeImpl(CatalogService catalog) {
+    public CatalogFacadeImpl(CatalogService catalog, Optional<CourseSearchGateway> search) {
         this.catalog = catalog;
+        this.search = search;
     }
 
     @Override
     public PageResult<Course> browse(CourseBrowseQuery query) {
-        var courses = catalog.search(query.keyword(), query.category(), query.level());
         String sort = query.sort() == null ? "default" : query.sort();
         Comparator<Course> comparator =
                 switch (sort) {
@@ -32,6 +35,11 @@ public class CatalogFacadeImpl implements CatalogFacade {
                     case "hours_desc" -> Comparator.comparing((Course c) -> c.hours).reversed();
                     default -> throw ApiException.bad("课程排序方式无效");
                 };
+        var indexed = search.flatMap(gateway -> gateway.browse(query));
+        if (indexed.isPresent()) {
+            return indexed.get();
+        }
+        var courses = catalog.search(query.keyword(), query.category(), query.level());
         return PageResult.slice(
                 courses.stream().sorted(comparator.thenComparing(c -> c.id)).toList(),
                 query.pagination());

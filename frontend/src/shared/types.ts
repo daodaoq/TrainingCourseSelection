@@ -124,6 +124,14 @@ export interface KnowledgeStatus {
 export interface SearchResult {
   mode: string
   hits: Hit[]
+  retrieval: {
+    vectorAvailable: boolean
+    keywordAvailable: boolean
+    vectorCandidates: number
+    keywordCandidates: number
+    uniqueCandidates: number
+    rerankMethod: string
+  }
 }
 export interface ActionCard {
   token: string

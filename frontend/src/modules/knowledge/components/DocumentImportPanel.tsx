@@ -1,4 +1,12 @@
-import { AlertCircle, CheckCircle2, FileText, FileUp, LoaderCircle, RotateCcw } from 'lucide-react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  FileText,
+  FileUp,
+  LoaderCircle,
+  RotateCcw,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, dateTime, message, post } from '../../../shared/api'
 import { LoadState, useToast } from '../../../shared/ui'
@@ -14,6 +22,7 @@ interface ImportJob {
   status: 'PENDING' | 'RUNNING' | 'SUCCEEDED' | 'FAILED'
   attempts: number
   documentId?: number
+  fileId?: number
   errorMessage?: string
   createdAt: string
   updatedAt: string
@@ -152,6 +161,14 @@ export function DocumentImportPanel({
                   )}
                   {labels[j.status]}
                 </span>
+                {j.fileId && (
+                  <a
+                    className="button secondary"
+                    href={'/api' + (admin ? '/admin/files/' : '/files/') + j.fileId + '/download'}
+                  >
+                    <Download size={14} /> 原件
+                  </a>
+                )}
                 {j.status === 'FAILED' && j.attempts < 3 && (
                   <button className="button secondary" onClick={() => retry(j.id)}>
                     <RotateCcw size={14} /> 重试
@@ -163,7 +180,7 @@ export function DocumentImportPanel({
         ) : (
           <div className="import-empty">
             <FileUp size={24} />
-            <span>上传文件后，解析与向量索引进度将在此展示。</span>
+            <span>上传文件后，MinIO 保存原件，RabbitMQ 驱动索引任务；进度将在此展示。</span>
           </div>
         )}
       </LoadState>

@@ -23,6 +23,10 @@ public class DatabaseSchemaUpgrade implements InitializingBean {
     @Override
     public void afterPropertiesSet() {
         ensureColumn(
+                "knowledge_import_job",
+                "file_id",
+                "ALTER TABLE knowledge_import_job ADD COLUMN file_id BIGINT NULL");
+        ensureColumn(
                 "knowledge_document",
                 "index_state",
                 "ALTER TABLE knowledge_document ADD COLUMN index_state VARCHAR(20) NOT NULL DEFAULT 'READY'");

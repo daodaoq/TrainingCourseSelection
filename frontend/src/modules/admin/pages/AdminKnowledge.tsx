@@ -56,7 +56,7 @@ export function AdminKnowledge() {
     <>
       <PageHeader
         title="官方知识库管理"
-        description="维护向全体学员开放的官方培训指南，并同步更新 Qdrant 向量索引。"
+        description="维护向全体学员开放的官方培训指南，并同步维护 Qdrant 向量和 Elasticsearch 关键词索引。"
         action={
           <button
             className="button primary"
@@ -196,7 +196,7 @@ export function AdminKnowledge() {
             </>
           }
         >
-          <p>删除「{del.title}」及对应向量索引？</p>
+          <p>删除「{del.title}」及对应检索索引？</p>
         </Modal>
       )}
     </>

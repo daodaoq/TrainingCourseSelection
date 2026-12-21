@@ -13,6 +13,7 @@ public record ImportJobView(
         String status,
         int attempts,
         Long documentId,
+        Long fileId,
         String errorMessage,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {}

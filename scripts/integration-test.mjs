@@ -672,10 +672,20 @@ try {
       support.orders.some((o) => o.id === learningOrder.id),
     "support overview aggregates correct owned resources",
   );
-  const notices = await first.get("/support/notifications");
+  let notices = [];
+  for (let i = 0; i < 60; i++) {
+    notices = await first.get("/support/notifications");
+    if (
+      notices.some((n) => n.title === "咨询工单已解决") &&
+      notices.some((n) => n.type === "TEACHING") &&
+      notices.some((n) => n.type === "FINANCE")
+    )
+      break;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
   check(
     notices.some((n) => n.type === "TEACHING") &&
-      notices.some((n) => n.type === "TICKET") &&
+      notices.some((n) => n.title === "咨询工单已解决") &&
       notices.some((n) => n.type === "FINANCE"),
     "cross-domain notifications",
   );

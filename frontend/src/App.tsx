@@ -56,6 +56,17 @@ const RegisterPage = lazy(() =>
 const AccountPage = lazy(() =>
   import('./modules/auth/pages/AccountPage').then((m) => ({ default: m.AccountPage })),
 )
+const FileLibraryPage = lazy(() =>
+  import('./modules/storage/pages/FileLibraryPage').then((m) => ({ default: m.FileLibraryPage })),
+)
+const OrderActivityPage = lazy(() =>
+  import('./modules/search/pages/OrderActivityPage').then((m) => ({
+    default: m.OrderActivityPage,
+  })),
+)
+const MiddlewarePage = lazy(() =>
+  import('./modules/admin/pages/MiddlewarePage').then((m) => ({ default: m.MiddlewarePage })),
+)
 const AdminLayout = lazy(() =>
   import('./modules/admin/layout/AdminLayout').then((m) => ({ default: m.AdminLayout })),
 )
@@ -196,6 +207,9 @@ function Screen() {
           <Route path="knowledge" element={<AdminKnowledge />} />
           <Route path="ai" element={<AdminAI />} />
           <Route path="audit" element={<AdminAuditPage />} />
+          <Route path="files" element={<FileLibraryPage admin />} />
+          <Route path="order-events" element={<OrderActivityPage admin />} />
+          <Route path="middleware" element={<MiddlewarePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
@@ -219,6 +233,8 @@ function Screen() {
         <Route path="courses/:id" element={<CourseDetailPage />} />
         <Route path="classes" element={<ClassesPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="files" element={<FileLibraryPage />} />
+        <Route path="order-events" element={<OrderActivityPage />} />
         <Route path="learning" element={<LearningPage />} />
         <Route path="evaluations" element={<MyReviewsPage />} />
         <Route path="waitlist" element={<WaitlistPage />} />

@@ -7,6 +7,8 @@ import {
   ClipboardList,
   Database,
   GraduationCap,
+  HardDrive,
+  Activity,
   Grid2X2,
   LayoutDashboard,
   LibraryBig,
@@ -43,6 +45,8 @@ const secondaryNav = [
   { to: '/finance', label: '账单与发票', icon: Wallet },
   { to: '/support', label: '学员服务', icon: LifeBuoy },
   { to: '/knowledge', label: 'RAG 知识库', icon: Database },
+  { to: '/files', label: '学习资料库', icon: HardDrive },
+  { to: '/order-events', label: '报名动态', icon: Activity },
   { to: '/account', label: '个人设置', icon: Settings },
 ]
 type NavItem = (typeof primaryNav)[number]

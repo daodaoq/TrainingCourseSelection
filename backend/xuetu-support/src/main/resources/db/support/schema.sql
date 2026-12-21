@@ -25,4 +25,15 @@ CREATE TABLE IF NOT EXISTS ticket_message (
   FOREIGN KEY(ticket_id) REFERENCES service_ticket(id), FOREIGN KEY(sender_id) REFERENCES student(id),
   INDEX idx_ticket_message(ticket_id,created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS notification_dispatch (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  student_id BIGINT NOT NULL,
+  type VARCHAR(40) NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  content VARCHAR(1000) NOT NULL,
+  link VARCHAR(160) NOT NULL,
+  created_at DATETIME NOT NULL,
+  delivered_at DATETIME NULL,
+  INDEX idx_notification_dispatch(delivered_at,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

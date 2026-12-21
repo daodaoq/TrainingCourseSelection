@@ -1,11 +1,13 @@
 package cn.xuetu.knowledge.service.impl;
 
 import cn.xuetu.common.exception.ApiException;
+import cn.xuetu.knowledge.domain.HybridRanker;
 import cn.xuetu.knowledge.dto.KnowledgeChunkView;
 import cn.xuetu.knowledge.dto.KnowledgeDocumentView;
 import cn.xuetu.knowledge.dto.KnowledgeHit;
 import cn.xuetu.knowledge.dto.KnowledgeSearch;
 import cn.xuetu.knowledge.dto.KnowledgeStatus;
+import cn.xuetu.knowledge.dto.RetrievalTrace;
 import cn.xuetu.knowledge.entity.KnowledgeDocument;
 import cn.xuetu.knowledge.infrastructure.KnowledgeDocumentLifecycle;
 import cn.xuetu.knowledge.infrastructure.KnowledgeVectorIndex;
@@ -13,6 +15,7 @@ import cn.xuetu.knowledge.infrastructure.TextChunker;
 import cn.xuetu.knowledge.job.KnowledgeIndexCleanup;
 import cn.xuetu.knowledge.mapper.KnowledgeMapper;
 import cn.xuetu.knowledge.service.EmbeddingService;
+import cn.xuetu.knowledge.service.KnowledgeLexicalSearch;
 import cn.xuetu.knowledge.service.KnowledgeService;
 import cn.xuetu.knowledge.service.SearchAudit;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -20,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -30,6 +34,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     private final KnowledgeIndexCleanup cleanup;
     private final EmbeddingService embeddings;
     private final SearchAudit audit;
+    private final Optional<KnowledgeLexicalSearch> lexical;
 
     public KnowledgeServiceImpl(
             KnowledgeMapper documents,
@@ -37,13 +42,15 @@ public class KnowledgeServiceImpl implements KnowledgeService {
             KnowledgeVectorIndex index,
             KnowledgeIndexCleanup cleanup,
             EmbeddingService embeddings,
-            SearchAudit audit) {
+            SearchAudit audit,
+            Optional<KnowledgeLexicalSearch> lexical) {
         this.documents = documents;
         this.lifecycle = lifecycle;
         this.index = index;
         this.cleanup = cleanup;
         this.embeddings = embeddings;
         this.audit = audit;
+        this.lexical = lexical;
     }
 
     @Override
@@ -110,56 +117,60 @@ public class KnowledgeServiceImpl implements KnowledgeService {
         cleanup.removeHidden(id);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public KnowledgeSearch search(long owner, String query, int limit) {
         long started = System.nanoTime();
         try {
-            limit = Math.max(1, Math.min(limit, 8));
-            var raw = index.search(owner, query, limit + 3);
-            List<KnowledgeHit> hits = new ArrayList<>();
-            var ids =
-                    raw.stream()
-                            .map(point -> (Map<String, Object>) point.get("payload"))
-                            .map(payload -> ((Number) payload.get("documentId")).longValue())
-                            .distinct()
-                            .toList();
-            Map<Long, KnowledgeDocument> matched = new HashMap<>();
-            if (!ids.isEmpty()) {
-                for (var document : documents.selectByIds(ids)) {
-                    matched.put(document.id, document);
+            int amount = Math.max(1, Math.min(limit, 8));
+            int candidates = Math.min(30, Math.max(12, amount * 3));
+            var textHits = lexical.flatMap(gateway -> gateway.find(owner, query, candidates));
+            List<KnowledgeHit> vectorHits;
+            boolean vectorAvailable = true;
+            try {
+                vectorHits = vectorHits(owner, query, candidates);
+            } catch (ApiException exception) {
+                if (textHits.isEmpty()) {
+                    throw exception;
                 }
+                vectorAvailable = false;
+                vectorHits = List.of();
             }
-            for (Map<String, Object> point : raw) {
-                Map<String, Object> payload = (Map<String, Object>) point.get("payload");
-                long id = ((Number) payload.get("documentId")).longValue();
-                var document = matched.get(id);
-                double score = ((Number) point.get("score")).doubleValue();
-                if (!published(document)
-                        || (document.ownerId != 0 && document.ownerId != owner)
-                        || score < 0.04) {
-                    continue;
-                }
-                hits.add(
-                        new KnowledgeHit(
-                                id,
-                                document.title,
-                                document.source,
-                                ((Number) payload.get("chunk")).intValue(),
-                                Math.round(score * 10000.0) / 10000.0,
-                                (String) payload.get("text")));
-                if (hits.size() >= limit) {
-                    break;
-                }
+            var keywordHits = textHits.map(hits -> visible(owner, hits)).orElse(List.of());
+            List<KnowledgeHit> hits;
+            int unique;
+            String method;
+            if (vectorAvailable && textHits.isPresent()) {
+                var ranked = HybridRanker.rank(vectorHits, keywordHits, amount);
+                hits = ranked.hits();
+                unique = ranked.uniqueCandidates();
+                method = "RRF (k=60)";
+            } else {
+                var candidatesFromOneChannel = vectorAvailable ? vectorHits : keywordHits;
+                hits = candidatesFromOneChannel.stream().limit(amount).toList();
+                unique = candidatesFromOneChannel.size();
+                method = vectorAvailable ? "COSINE" : "BM25";
+            }
+            String mode = vectorAvailable ? embeddings.mode() : "Elasticsearch 全文检索";
+            if (vectorAvailable && textHits.isPresent()) {
+                mode += " + Elasticsearch";
             }
             audit.record(
                     owner,
                     query,
-                    embeddings.mode(),
+                    mode,
                     hits.size(),
                     (System.nanoTime() - started) / 1_000_000,
                     true);
-            return new KnowledgeSearch(embeddings.mode(), hits);
+            return new KnowledgeSearch(
+                    mode,
+                    hits,
+                    new RetrievalTrace(
+                            vectorAvailable,
+                            textHits.isPresent(),
+                            vectorHits.size(),
+                            keywordHits.size(),
+                            unique,
+                            method));
         } catch (RuntimeException exception) {
             audit.record(
                     owner,
@@ -170,6 +181,53 @@ public class KnowledgeServiceImpl implements KnowledgeService {
                     false);
             throw exception;
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<KnowledgeHit> vectorHits(long owner, String query, int limit) {
+        var raw = index.search(owner, query, limit);
+        List<KnowledgeHit> candidates = new ArrayList<>();
+        for (Map<String, Object> point : raw) {
+            Map<String, Object> payload = (Map<String, Object>) point.get("payload");
+            double score = ((Number) point.get("score")).doubleValue();
+            if (score >= 0.04) {
+                candidates.add(
+                        new KnowledgeHit(
+                                ((Number) payload.get("documentId")).longValue(),
+                                "",
+                                "",
+                                ((Number) payload.get("chunk")).intValue(),
+                                Math.round(score * 10000.0) / 10000.0,
+                                (String) payload.get("text")));
+            }
+        }
+        return visible(owner, candidates);
+    }
+
+    private List<KnowledgeHit> visible(long owner, List<KnowledgeHit> candidates) {
+        var ids = candidates.stream().map(KnowledgeHit::documentId).distinct().toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, KnowledgeDocument> matched = new HashMap<>();
+        for (var document : documents.selectByIds(ids)) {
+            matched.put(document.id, document);
+        }
+        List<KnowledgeHit> result = new ArrayList<>();
+        for (KnowledgeHit hit : candidates) {
+            var document = matched.get(hit.documentId());
+            if (published(document) && (document.ownerId == 0 || document.ownerId == owner)) {
+                result.add(
+                        new KnowledgeHit(
+                                hit.documentId(),
+                                document.title,
+                                document.source,
+                                hit.chunk(),
+                                hit.score(),
+                                hit.text()));
+            }
+        }
+        return result;
     }
 
     @Override
