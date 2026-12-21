@@ -1,0 +1,4 @@
+INSERT IGNORE INTO learning_record (id,order_id,student_id,class_id,progress,status,created_at,updated_at) VALUES
+(1,1,1,107,45,'ACTIVE',DATE_SUB(NOW(),INTERVAL 24 DAY),NOW()),
+(2,2,1,101,0,'ACTIVE',DATE_SUB(NOW(),INTERVAL 3 DAY),DATE_SUB(NOW(),INTERVAL 3 DAY)),
+(3,4,2,114,0,'ACTIVE',DATE_SUB(NOW(),INTERVAL 4 DAY),DATE_SUB(NOW(),INTERVAL 4 DAY));

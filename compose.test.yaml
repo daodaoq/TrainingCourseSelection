@@ -1,0 +1,14 @@
+# Independent testing project; run with docker compose -p <unique-project> -f compose.yaml -f compose.test.yaml.
+services:
+    mysql:
+        ports: !reset []
+    redis:
+        ports: !reset []
+    qdrant:
+        ports: !reset []
+    backend:
+        environment:
+            DEEPSEEK_API_KEY: local-demo
+            DASHSCOPE_API_KEY: local-demo
+    frontend:
+        ports: !override ["127.0.0.1:29888:80"]

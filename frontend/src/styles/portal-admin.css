@@ -1,0 +1,443 @@
+/* 学员门户：独立顶部导航与内容布局 */
+.student-shell {
+  min-height: 100vh;
+  background: #f7f8f8;
+}
+.student-header {
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid #e7eee4;
+}
+.student-header-inner {
+  max-width: 1440px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 30px;
+  height: 79px;
+}
+.brand-button {
+  padding: 0;
+  flex: none;
+}
+.student-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  margin-left: 10px;
+}
+.student-nav > a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 8px;
+  white-space: nowrap;
+  color: #636d69;
+  font-size: 13px;
+  font-weight: 550;
+}
+.student-nav > a:hover {
+  color: var(--primary);
+}
+.student-nav > a.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+.student-nav > a.active:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 3px 3px 0 0;
+}
+.student-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.student-content {
+  max-width: 1370px;
+  padding: 32px 34px 60px;
+  margin: 0 auto;
+  min-height: calc(100vh - 79px);
+}
+.student-content .hero {
+  min-height: 260px;
+  padding: 35px 42px;
+}
+.student-content .hero h2 {
+  font-size: 32px;
+}
+.student-content .hero-art {
+  right: 70px;
+  width: 45%;
+}
+.student-content .dashboard-courses {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.student-content .dashboard-heading h1 {
+  font-size: 32px;
+}
+.student-content .course-grid:not(.dashboard-courses) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.student-content .assistant-page {
+  height: calc(100dvh - 144px);
+  max-width: 1080px;
+  margin: auto;
+}
+.student-content .learning-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.student-float-ai {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 25;
+  border-radius: 14px;
+  background: #657653;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 62px;
+  height: 62px;
+  box-shadow: 0 8px 25px #596d4e45;
+  font-size: 10px;
+}
+.student-float-ai:hover {
+  background: #4e6141;
+}
+.student-shell:has(.assistant-page) .student-float-ai {
+  display: none;
+}
+.mobile-menu,
+.mobile-assistant {
+  display: none !important;
+}
+.login-switch {
+  justify-content: center;
+  margin-top: 6px;
+}
+.admin-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #596d4e;
+  font-size: 12px;
+  background: #f4f6ee;
+  border: 1px solid #e9eee1;
+  border-radius: 7px;
+  padding: 7px 9px;
+  white-space: nowrap;
+}
+.admin-sidebar .admin-role {
+  margin: 0 17px 25px;
+  justify-content: center;
+}
+.admin-logout {
+  width: 100%;
+  margin-top: 15px;
+}
+.admin-name {
+  font-size: 13px;
+}
+.admin-table-wrap {
+  overflow: hidden;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.admin-table th {
+  background: #f7f8f8;
+  padding: 15px 17px;
+  color: #747c79;
+  font-weight: 600;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table td {
+  padding: 16px 17px;
+  border-bottom: 1px solid #e7e9e8;
+  color: #48534f;
+  vertical-align: middle;
+}
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+.admin-table tr:hover td {
+  background: #fafbf7;
+}
+.admin-table td strong {
+  font-size: 13px;
+  color: #303932;
+  font-weight: 650;
+}
+.admin-table td small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.admin-table .button {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+.table-course {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.admin-filter .search-input {
+  width: min(440px, 100%);
+}
+.admin-kpi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.admin-kpi > .panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+.admin-kpi small {
+  font-size: 12px;
+}
+.admin-kpi h2 {
+  font-size: 22px;
+  margin-top: 6px;
+}
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #636d69;
+  font-weight: 600;
+  min-width: 0;
+}
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 400;
+}
+.form-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.admin-status {
+  margin: 0 0 15px;
+}
+.admin-event {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.table-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 130px;
+}
+.table-progress .progress-track {
+  width: 110px;
+}
+.table-progress b {
+  color: var(--primary);
+  font-size: 12px;
+}
+@media (max-width: 1180px) {
+  .student-nav > a svg {
+    display: none;
+  }
+  .student-header-inner {
+    gap: 12px;
+    padding: 0 20px;
+  }
+  .student-nav {
+    gap: 2px;
+    margin-left: 0;
+  }
+  .student-nav > a {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .student-content {
+    padding: 25px 25px 60px;
+  }
+  .student-content .course-grid:not(.dashboard-courses) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .student-header-right .account-name {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .student-header-inner {
+    height: 68px;
+  }
+  .student-nav {
+    display: none;
+  }
+  .mobile-menu {
+    display: inline-grid !important;
+  }
+  .student-nav.visible {
+    display: flex;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    padding: 12px 18px 18px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px #29312d12;
+    gap: 2px;
+  }
+  .student-nav.visible > a {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 7px;
+  }
+  .student-nav.visible > a.active {
+    background: #e9eee1;
+  }
+  .student-nav.visible > a.active:after {
+    display: none;
+  }
+  .student-nav.visible > a svg {
+    display: block;
+  }
+  .student-nav.visible .mobile-assistant {
+    display: flex !important;
+  }
+  .student-content .dashboard-courses,
+  .student-content .course-grid:not(.dashboard-courses),
+  .student-content .learning-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-content .hero-art {
+    right: 16px;
+  }
+  .student-content .hero {
+    padding: 26px;
+  }
+  .student-content .hero h2 {
+    font-size: 26px;
+  }
+  .admin-kpi {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .student-header-inner {
+    padding: 0 12px;
+  }
+  .student-content {
+    padding: 22px 14px 50px;
+  }
+  .student-content .dashboard-heading h1 {
+    font-size: 25px;
+  }
+  .student-content .hero {
+    padding: 20px;
+    min-height: 215px;
+  }
+  .student-content .hero h2 {
+    font-size: 23px;
+  }
+  .student-content .hero-art {
+    right: 0;
+    opacity: 0.3;
+  }
+  .student-content .learning-grid {
+    grid-template-columns: 1fr;
+  }
+  .student-float-ai {
+    right: 14px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    font-size: 9px;
+  }
+  .student-header-right {
+    gap: 4px;
+  }
+  .student-header-right .top-ai span {
+    display: none;
+  }
+  .student-header-right .top-ai {
+    padding: 8px;
+  }
+  .student-header-right .account-button > svg {
+    display: none;
+  }
+  .student-content .assistant-page {
+    height: calc(100dvh - 110px);
+  }
+  .student-content .course-grid:not(.dashboard-courses) {
+    grid-template-columns: 1fr;
+  }
+  .admin-name {
+    display: none;
+  }
+  .admin-filter {
+    flex-wrap: wrap;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding: 13px 11px;
+  }
+}
+.admin-login .login-aside {
+  background:
+    radial-gradient(ellipse at 70% 65%, #e7eee4 0%, transparent 65%),
+    linear-gradient(145deg, #e7eee4, #e7eee4);
+}
+.admin-login .login-story h1 span {
+  color: #62836d;
+}
+.admin-login .login-kicker {
+  background: #e7eee4;
+  color: #62836d;
+}

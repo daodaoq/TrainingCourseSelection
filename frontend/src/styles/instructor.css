@@ -1,0 +1,355 @@
+.teacher-shell {
+  min-height: 100vh;
+  background: #f1f5ec;
+  color: #263830;
+}
+.teacher-topbar {
+  background: #fff;
+  border-bottom: 1px solid #e7eee4;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.teacher-navbar {
+  max-width: 1300px;
+  min-height: 78px;
+  margin: auto;
+  padding: 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.teacher-brand {
+  text-decoration: none;
+  color: inherit;
+}
+.teacher-role {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  background: #e7eee4;
+  color: #3b5045;
+  border-radius: 8px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.teacher-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: 12px;
+}
+.teacher-nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: #636d69;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.teacher-nav a.active {
+  color: #3b5045;
+  background: #e7eee4;
+  font-weight: 600;
+}
+.teacher-account {
+  margin-left: auto;
+  position: relative;
+}
+.teacher-account-button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: #3b5045;
+  white-space: nowrap;
+}
+.teacher-account-menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  background: white;
+  min-width: 156px;
+  border: 1px solid #e7eee4;
+  border-radius: 10px;
+  box-shadow: 0 7px 20px #26383018;
+  padding: 7px;
+  z-index: 10;
+}
+.teacher-account-menu button,
+.teacher-account-menu a {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  background: white;
+  border: 0;
+  color: #48534f;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+}
+.teacher-account-menu button:hover,
+.teacher-account-menu a:hover {
+  background: #f1f5ec;
+}
+.teacher-content {
+  max-width: 1300px;
+  margin: auto;
+  padding: 34px;
+}
+.teacher-footer {
+  text-align: center;
+  color: #747c79;
+  font-size: 12px;
+  padding: 20px;
+}
+.teacher-hero {
+  padding: 32px;
+  border: 1px solid #dbece9;
+  background: linear-gradient(110deg, #f0faf8, #f1f5ec);
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.teacher-hero .eyebrow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #3b5045;
+}
+.teacher-hero h2 {
+  font-size: 29px;
+  margin: 10px 0;
+}
+.teacher-hero p {
+  color: #636d69;
+  margin: 0;
+}
+.teacher-hero-icon {
+  color: #62836d;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.teacher-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 30px;
+}
+.teacher-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.teacher-section-heading h2 {
+  font-size: 19px;
+}
+.teacher-class-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.teacher-class-card {
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+  padding: 22px;
+}
+.teacher-class-card:hover {
+  border-color: #769580;
+  box-shadow: 0 7px 20px #2638300d;
+}
+.teacher-class-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.teacher-class-card h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.teacher-class-card p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #636d69;
+  font-size: 13px;
+}
+.teacher-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 9px;
+  padding-top: 15px;
+  border-top: 1px solid #e7e9e8;
+  color: #3b5045;
+  font-weight: 600;
+}
+.teacher-back {
+  margin-bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.teacher-class-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+.teacher-class-summary p {
+  margin: 6px 0 0;
+}
+.teacher-summary-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: #3b5045;
+  white-space: nowrap;
+}
+.teacher-section-tabs {
+  display: flex;
+  gap: 14px;
+  border-bottom: 1px solid #dddfe4;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+.teacher-section-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  padding: 12px 5px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  white-space: nowrap;
+  color: #636d69;
+  font: inherit;
+  cursor: pointer;
+}
+.teacher-section-tabs button.selected {
+  border-bottom-color: #3b5045;
+  color: #3b5045;
+  font-weight: 600;
+}
+.teacher-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 135px;
+}
+.teacher-progress progress {
+  width: 100px;
+  accent-color: #3b5045;
+}
+.instructor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.instructor-assigned-list {
+  display: grid;
+  gap: 12px;
+}
+.instructor-assigned-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #d5e2d4;
+  border-radius: 8px;
+}
+.instructor-assigned-item small {
+  display: block;
+  color: #636d69;
+  margin-top: 6px;
+}
+.instructor-assign-form {
+  margin-top: 18px;
+}
+.instructor-confirm {
+  margin-top: 10px;
+  border: 1px solid #f0d2a2;
+  background: #fff9ee;
+  padding: 12px;
+  border-radius: 8px;
+}
+.instructor-confirm button {
+  margin-right: 6px;
+}
+@media (max-width: 1050px) {
+  .teacher-class-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .teacher-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .teacher-navbar {
+    padding: 0 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .teacher-navbar > .teacher-role {
+    display: none;
+  }
+  .teacher-navbar > .mobile-only {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .teacher-account {
+    margin-left: 0;
+  }
+  .teacher-account-button strong {
+    display: none;
+  }
+  .teacher-nav {
+    display: none;
+    order: 5;
+    width: 100%;
+    margin: 0 0 12px;
+  }
+  .teacher-nav.visible {
+    display: flex;
+  }
+  .teacher-content {
+    padding: 20px 16px;
+  }
+  .teacher-class-grid {
+    grid-template-columns: 1fr;
+  }
+  .teacher-hero {
+    padding: 22px;
+  }
+  .teacher-hero-icon {
+    display: none;
+  }
+  .teacher-class-summary {
+    flex-wrap: wrap;
+  }
+  .teacher-summary-count {
+    margin: 0;
+    width: 100%;
+  }
+}

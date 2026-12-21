@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+spring:
+  application:
+    name: xuetu-assistant
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  task:
+    scheduling:
+      pool:
+        size: 4
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:xuetu}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:xuetu}
+    password: ${DB_PASSWORD:xuetu_local_dev}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5s
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations:
+        - classpath:db/auth/schema.sql
+        - classpath:db/auth/account-schema.sql
+        - classpath:db/catalog/schema.sql
+        - classpath:db/enrollment/schema.sql
+        - classpath:db/learning/schema.sql
+        - classpath:db/knowledge/schema.sql
+        - classpath:db/support/schema.sql
+        - classpath:db/waitlist/schema.sql
+        - classpath:db/teaching/schema.sql
+        - classpath:db/knowledge/search-log.sql
+        - classpath:db/assistant/schema.sql
+        - classpath:db/admin/schema.sql
+        - classpath:db/assessment/schema.sql
+        - classpath:db/marketing/schema.sql
+        - classpath:db/finance/schema.sql
+        - classpath:db/knowledge/import-schema.sql
+        - classpath:db/instructor/schema.sql
+        - classpath:db/evaluation/schema.sql
+      data-locations:
+        - classpath:db/auth/data.sql
+        - classpath:db/auth/account-data.sql
+        - classpath:db/catalog/data.sql
+        - classpath:db/enrollment/data.sql
+        - classpath:db/learning/data.sql
+        - classpath:db/knowledge/data.sql
+        - classpath:db/support/data.sql
+        - classpath:db/teaching/data.sql
+        - classpath:db/assessment/data.sql
+        - classpath:db/marketing/data.sql
+        - classpath:db/finance/data.sql
+        - classpath:db/instructor/data.sql
+  ai:
+    model:
+      chat: deepseek
+      embedding: openai
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:local-demo}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${DEEPSEEK_MODEL:deepseek-chat}
+          temperature: 0.2
+    openai:
+      api-key: ${DASHSCOPE_API_KEY:local-demo}
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
+      embedding:
+        options:
+          model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}
+          dimensions: ${DASHSCOPE_EMBEDDING_DIMENSIONS:1024}
+    retry:
+      max-attempts: 1
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+app:
+  deepseek-key: "${DEEPSEEK_API_KEY:}"
+  dashscope-key: "${DASHSCOPE_API_KEY:}"
+  embedding-model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}
+  embedding-dimensions: ${DASHSCOPE_EMBEDDING_DIMENSIONS:1024}
+  qdrant-url: ${QDRANT_URL:http://localhost:6333}
+  qdrant-api-key: "${QDRANT_API_KEY:}"

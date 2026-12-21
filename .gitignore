@@ -1,0 +1,11 @@
+.env
+*.log
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+.idea/
+.vscode/
+.DS_Store
+
+backend/**/target/

@@ -1,0 +1,7 @@
+export { AdminClasses } from './pages/AdminClasses'
+export { AdminCourses } from './pages/AdminCourses'
+export { AdminDashboard } from './pages/AdminDashboard'
+export { AdminKnowledge } from './pages/AdminKnowledge'
+export { AdminLearning } from './pages/AdminLearning'
+export { AdminOrders } from './pages/AdminOrders'
+export { AdminStudents } from './pages/AdminStudents'

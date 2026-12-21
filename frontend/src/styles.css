@@ -1,0 +1,20 @@
+@import './styles/base.css';
+@import './styles/business.css';
+@import './styles/assistant-knowledge.css';
+@import './styles/auth.css';
+@import './styles/responsive.css';
+@import './styles/portal-admin.css';
+@import './styles/extended-learning.css';
+@import './styles/commerce-assessment.css';
+@import './styles/knowledge-import.css';
+
+@import './styles/instructor.css';
+
+@import './styles/evaluation.css';
+
+@import './styles/learner-home.css';
+@import './styles/learner-catalog.css';
+@import './styles/learner-workspace.css';
+
+@import './styles/learner-services.css';
+@import './styles/learner-theme.css';

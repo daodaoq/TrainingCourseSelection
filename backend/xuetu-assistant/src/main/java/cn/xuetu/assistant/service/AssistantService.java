@@ -1,0 +1,13 @@
+package cn.xuetu.assistant.service;
+
+import cn.xuetu.assistant.dto.AssistantReply;
+import cn.xuetu.assistant.dto.AssistantStatus;
+import cn.xuetu.assistant.dto.ChatTurn;
+import java.util.List;
+
+/** Business service contract. */
+public interface AssistantService {
+    AssistantStatus status();
+
+    AssistantReply ask(long student, String question, List<ChatTurn> history);
+}

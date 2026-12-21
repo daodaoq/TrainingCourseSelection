@@ -1,0 +1,14 @@
+INSERT IGNORE INTO enrollment_order (id,order_no,student_id,class_id,course_id,amount,status,created_at,paid_at) VALUES
+(1,'XT-DEMO-0001',1,107,3,1280,'PAID',DATE_SUB(NOW(),INTERVAL 25 DAY),DATE_SUB(NOW(),INTERVAL 24 DAY)),
+(2,'XT-DEMO-0002',1,101,1,3980,'PAID',DATE_SUB(NOW(),INTERVAL 3 DAY),DATE_SUB(NOW(),INTERVAL 3 DAY)),
+(3,'XT-DEMO-0003',1,109,5,3280,'PENDING',DATE_SUB(NOW(),INTERVAL 1 DAY),NULL),
+(4,'XT-DEMO-0004',2,114,4,1980,'PAID',DATE_SUB(NOW(),INTERVAL 4 DAY),DATE_SUB(NOW(),INTERVAL 4 DAY));
+
+INSERT IGNORE INTO order_event (id,order_id,event_type,description,created_at) VALUES
+(1,1,'CREATED','报名订单已创建',DATE_SUB(NOW(),INTERVAL 25 DAY)),
+(2,1,'PAID','模拟缴费成功，已建立学习档案',DATE_SUB(NOW(),INTERVAL 24 DAY)),
+(3,2,'CREATED','报名订单已创建',DATE_SUB(NOW(),INTERVAL 3 DAY)),
+(4,2,'PAID','模拟缴费成功，已建立学习档案',DATE_SUB(NOW(),INTERVAL 3 DAY)),
+(5,3,'CREATED','报名订单已创建，等待缴费',DATE_SUB(NOW(),INTERVAL 1 DAY)),
+(6,4,'CREATED','报名订单已创建',DATE_SUB(NOW(),INTERVAL 4 DAY)),
+(7,4,'PAID','模拟缴费成功',DATE_SUB(NOW(),INTERVAL 4 DAY));

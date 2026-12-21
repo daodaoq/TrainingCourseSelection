@@ -1,0 +1,119 @@
+import { Eye } from 'lucide-react'
+import { useState } from 'react'
+import { api, dateTime, money } from '../../../shared/api'
+import { Badge, LoadState, Modal, PageHeader } from '../../../shared/ui'
+import { useRequest } from '../../../shared/useRequest'
+import { AdminOrder, Filter, matches, Table } from '../components/AdminPageShared'
+
+export function AdminOrders() {
+  const r = useRequest(() => api<AdminOrder[]>('/admin/orders')),
+    [keyword, setKeyword] = useState(''),
+    [status, setStatus] = useState(''),
+    [detail, setDetail] = useState<AdminOrder>()
+  const rows = (r.data || []).filter(
+    (a) =>
+      (!status || a.order.status === status) &&
+      matches(keyword, a.studentName, a.username, a.order.courseTitle, a.order.orderNo),
+  )
+  return (
+    <>
+      <PageHeader title="报名订单" description="查询所有学员报名状态、模拟缴费金额及业务事件。" />
+      <Filter
+        value={keyword}
+        onChange={setKeyword}
+        count={rows.length}
+        placeholder="搜索学员、课程、订单号…"
+      />
+      <div className="pills admin-status">
+        {[
+          ['', '全部'],
+          ['PENDING', '待缴费'],
+          ['PAID', '已缴费'],
+          ['CANCELLED', '已取消'],
+          ['REFUNDED', '已退费'],
+        ].map(([k, v]) => (
+          <button
+            key={k}
+            className={'pill ' + (status === k ? 'selected' : '')}
+            onClick={() => setStatus(k)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <LoadState {...r} retry={r.refresh}>
+        <Table
+          headers={['学员', '订单编号', '课程／班级', '金额', '报名时间', '状态', '操作']}
+          count={rows.length}
+        >
+          {rows.map((a) => (
+            <tr key={a.order.id}>
+              <td>
+                <strong>{a.studentName}</strong>
+                <small>{a.username}</small>
+              </td>
+              <td>{a.order.orderNo}</td>
+              <td>
+                {a.order.courseTitle}
+                <small>{a.order.className}</small>
+              </td>
+              <td>{money(a.order.amount)}</td>
+              <td>{dateTime(a.order.createdAt)}</td>
+              <td>
+                <Badge status={a.order.status} />
+              </td>
+              <td>
+                <button className="button secondary" onClick={() => setDetail(a)}>
+                  <Eye size={15} /> 详情
+                </button>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </LoadState>
+      {detail && (
+        <Modal
+          title="报名订单详情"
+          onClose={() => setDetail(undefined)}
+          footer={
+            <button className="button primary" onClick={() => setDetail(undefined)}>
+              关闭
+            </button>
+          }
+        >
+          <div className="key-values">
+            <div>
+              <span>学员</span>
+              <b>
+                {detail.studentName} ({detail.username})
+              </b>
+            </div>
+            <div>
+              <span>订单编号</span>
+              <b>{detail.order.orderNo}</b>
+            </div>
+            <div>
+              <span>班级</span>
+              <b>{detail.order.className}</b>
+            </div>
+            <div>
+              <span>金额</span>
+              <b>{money(detail.order.amount)}</b>
+            </div>
+            <div>
+              <span>状态</span>
+              <Badge status={detail.order.status} />
+            </div>
+          </div>
+          <h3 className="modal-subtitle">操作记录</h3>
+          {detail.order.events.map((e) => (
+            <div className="admin-event" key={e.id}>
+              <strong>{e.description}</strong>
+              <small>{dateTime(e.createdAt)}</small>
+            </div>
+          ))}
+        </Modal>
+      )}
+    </>
+  )
+}

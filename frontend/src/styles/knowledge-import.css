@@ -1,0 +1,81 @@
+.knowledge-import-panel {
+  margin: 20px 0;
+}
+.upload-button {
+  cursor: pointer;
+}
+.upload-button input {
+  display: none;
+}
+.upload-button.disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.import-job-list {
+  padding: 0 18px;
+}
+.import-job {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.import-job:last-child {
+  border: 0;
+}
+.import-job strong,
+.import-job small {
+  display: block;
+}
+.import-job strong {
+  font-size: 13px;
+}
+.import-job small {
+  font-size: 11px;
+  margin-top: 5px;
+}
+.import-job p {
+  margin-top: 6px;
+}
+.import-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  color: #747c79;
+  font-size: 12px;
+}
+.chunks-view {
+  margin-top: 18px;
+}
+.chunks-heading {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chunk-preview-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.chunk-preview-list article {
+  border: 1px solid var(--line);
+  background: #f1f5ec;
+  border-radius: 8px;
+  padding: 12px;
+}
+.chunk-preview-list article > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--primary);
+  font-size: 12px;
+}
+.chunk-preview-list p {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #636d69;
+}

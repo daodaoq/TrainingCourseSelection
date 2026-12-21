@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS knowledge_document (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  owner_id BIGINT NOT NULL DEFAULT 0,
+  title VARCHAR(160) NOT NULL,
+  source VARCHAR(200) NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  INDEX idx_knowledge_owner(owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,209 @@
+/* Shared palette: neutral surfaces with sage and taupe accents. */
+:root {
+  --primary: #5e704f;
+  --primary-dark: #47593a;
+  --primary-soft: #ebefe3;
+  --muted: #727a75;
+  --text: #2d3530;
+  --line: #e4e7e4;
+  --paper: #f7f8f8;
+  --surface: #ffffff;
+  --sage: #e4ead9;
+  --sand: #f1e8d9;
+  --brown: #8b7454;
+  --olive-deep: #3b4b34;
+  --shadow: 0 5px 18px rgba(53, 68, 40, 0.045);
+  color: var(--text);
+  background: var(--paper);
+}
+body,
+.student-shell,
+.teacher-shell {
+  background: var(--paper);
+}
+.student-header {
+  background: #ffffff;
+  border-color: var(--line);
+}
+.student-content {
+  max-width: 1370px;
+  padding-top: 35px;
+}
+.primary {
+  box-shadow: 0 3px 8px #485c3530;
+}
+.secondary {
+  border-color: #d8ded1;
+  color: #4c5a45;
+}
+.secondary:hover:not(:disabled) {
+  background: #f2f4eb;
+  border-color: #bdc9b0;
+}
+input,
+select,
+textarea,
+.search-input {
+  border-color: #dce0d4;
+}
+input:focus,
+select:focus,
+textarea:focus,
+.search-input:focus-within {
+  border-color: #9caf8d;
+  box-shadow: 0 0 0 3px #e7ebdf;
+}
+.logo-mark {
+  background: var(--primary);
+  box-shadow: 0 4px 10px #4a5d3c26;
+}
+.logo strong {
+  color: #303a2c;
+}
+.logo small {
+  color: #7d8675;
+}
+.avatar {
+  background: #e4e9d8;
+  color: #596b49;
+}
+.top-ai {
+  background: #edf1e7;
+  color: #576c48;
+  border-color: #dce4d4;
+}
+.student-float-ai {
+  background: #607651;
+  box-shadow: 0 8px 25px #485b3b36;
+}
+.student-float-ai:hover {
+  background: #4c6240;
+}
+.nav-item.selected,
+.admin-role {
+  background: #e9eee1;
+  color: #536548;
+  border-color: #dbe3d1;
+}
+.nav-item.selected:before {
+  background: #718761;
+}
+.blue {
+  background: #e7ede3;
+  color: #55755b;
+}
+.green {
+  background: #e3eddd;
+  color: #4f7953;
+}
+.purple {
+  background: #f1e7d7;
+  color: #96784e;
+}
+.orange {
+  background: #f5e7d3;
+  color: #a77a42;
+}
+.pink {
+  background: #f4e5df;
+  color: #a27262;
+}
+.teal {
+  background: #e1eddf;
+  color: #4d7862;
+}
+.yellow {
+  background: #f5eed9;
+  color: #a18b47;
+}
+.panel,
+.stat-card,
+.course-card,
+.class-card,
+.order-card {
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.pill.selected {
+  background: #e7eddf;
+  border-color: #d6e1cc;
+  color: #4c6540;
+}
+.progress-track > div {
+  background: #7b905f;
+}
+.badge.open,
+.badge.paid,
+.badge.completed {
+  background: #e3efdf;
+  color: #487343;
+}
+.badge.pending {
+  background: #f4ead4;
+  color: #a67a3e;
+}
+.badge.started,
+.badge.active {
+  background: #e8eddf;
+  color: #5e704f;
+}
+.login-aside,
+.admin-login .login-aside {
+  background: radial-gradient(ellipse at 83% 80%, #edf2e5 0%, transparent 49%), #fafbf9;
+  border-right: 1px solid var(--line);
+}
+.login-story h1 {
+  color: #394630;
+}
+.login-story h1 span,
+.admin-login .login-story h1 span {
+  color: #647751;
+}
+.login-kicker,
+.admin-login .login-kicker {
+  color: #60724f;
+  background: #dfe6d2;
+}
+.demo-tip {
+  background: #f4f4e9;
+  border-color: #e4e7d7;
+  color: #667557;
+}
+.workspace-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+  color: #7a856d;
+}
+.line-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #667957;
+  pointer-events: none;
+  overflow: visible;
+}
+@media (max-width: 760px) {
+  .student-content {
+    padding-top: 21px;
+  }
+  .workspace-kicker {
+    font-size: 10px;
+    letter-spacing: 1.1px;
+  }
+}
+
+.teacher-topbar,
+.topbar,
+.sidebar {
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  .student-float-ai {
+    display: none;
+  }
+}

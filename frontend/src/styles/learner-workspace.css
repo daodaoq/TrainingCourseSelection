@@ -1,0 +1,702 @@
+/* Orders: a transaction desk, receipt-like records and a separate account summary. */
+.orders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 23px;
+}
+.orders-heading h1,
+.records-heading h1 {
+  font-size: 32px;
+  margin: 7px 0;
+}
+.orders-heading p,
+.records-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.orders-desk {
+  display: grid;
+  grid-template-columns: 275px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.orders-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: sticky;
+  top: 95px;
+}
+.orders-wallet {
+  background: linear-gradient(145deg, #627654, #43573d);
+  color: #fffdf4;
+  border-radius: 17px;
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 8px 20px #50613c27;
+}
+.orders-wallet > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 650;
+  font-size: 13px;
+}
+.orders-wallet > small {
+  color: #e4eadb;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.orders-wallet > strong {
+  font-size: 32px;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.orders-wallet-counts {
+  display: flex;
+  gap: 10px;
+  padding: 14px 0;
+  margin: 6px 0;
+  border-top: 1px solid #e8ecd32e;
+  border-bottom: 1px solid #e8ecd32e;
+}
+.orders-wallet-counts > div {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+.orders-wallet-counts span {
+  font-size: 11px;
+  color: #dee7d7;
+}
+.orders-wallet-counts b {
+  font-size: 25px;
+}
+.orders-wallet > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f9f8e9;
+  font-size: 12px;
+  font-weight: 650;
+}
+.orders-help {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 19px;
+}
+.orders-help h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.orders-help > div {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  line-height: 1.7;
+  font-size: 12px;
+  color: #728068;
+}
+.orders-help svg {
+  flex: none;
+}
+.orders-help .text-link {
+  padding-top: 8px;
+}
+.order-workspace-main {
+  min-width: 0;
+}
+.order-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.order-section-title h2 {
+  font-size: 21px;
+}
+.orders-desk .order-tabs {
+  background: #ffffff;
+  padding: 13px 15px;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: none;
+}
+.orders-desk .order-tabs .pills {
+  gap: 5px;
+}
+.orders-desk .order-tabs .pill {
+  padding: 8px 10px;
+}
+.orders-desk .order-search {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+}
+.orders-desk .order-search input {
+  max-width: 180px;
+  width: 100%;
+}
+.receipt-card {
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid #c7d2bc;
+}
+.receipt-card.status-pending {
+  border-left-color: #b59865;
+}
+.receipt-card.status-cancelled,
+.receipt-card.status-expired,
+.receipt-card.status-refunded {
+  border-left-color: #c8c9bd;
+}
+.receipt-card .order-top {
+  background: #f4f5ec;
+  padding: 13px 18px;
+}
+.receipt-card .order-main {
+  padding: 22px 18px;
+}
+.receipt-card .order-bottom {
+  border-top: 1px dashed #dbded0;
+  background: #ffffff;
+}
+.receipt-card .order-course h3 {
+  font-size: 17px;
+}
+.receipt-card .order-amount strong {
+  font-size: 25px;
+  color: #526947;
+}
+.receipt-card .button-group {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* Learning records: a focused progress area and chronological entries. */
+.records-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  min-height: 110px;
+  margin-bottom: 18px;
+}
+.record-heading-art {
+  max-width: 176px;
+  max-height: 118px;
+}
+.records-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, 0.9fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+.record-spotlight {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 30px;
+  min-height: 236px;
+  border: 1px solid #dce4d1;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #f7faf4, #eef3e5);
+}
+.record-spotlight-copy {
+  min-width: 0;
+}
+.record-spotlight-kicker {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  color: #6b8156;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+.record-spotlight h2 {
+  font-size: 24px;
+  line-height: 1.45;
+  color: #405436;
+}
+.record-spotlight p {
+  font-size: 13px;
+  color: #758266;
+  line-height: 1.7;
+  margin: 10px 0 18px;
+}
+.record-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.record-spotlight-ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  padding: 10px;
+}
+.record-spotlight-ring > div {
+  display: grid;
+  text-align: center;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f8f9ed;
+}
+.record-spotlight-ring strong {
+  font-size: 36px;
+  letter-spacing: -1px;
+  color: #526b42;
+}
+.record-spotlight-ring small {
+  font-size: 12px;
+  color: #7f8c70;
+}
+.record-empty-icon {
+  color: #849874;
+}
+.record-summary {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+  box-shadow: var(--shadow);
+}
+.record-summary h3 {
+  font-size: 17px;
+}
+.record-summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e8eadf;
+}
+.record-summary > div > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #78856e;
+}
+.record-summary strong {
+  font-size: 23px;
+  color: #5c724e;
+}
+.record-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.record-list-heading h2 {
+  font-size: 21px;
+}
+.record-list-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.record-filters {
+  display: flex;
+  gap: 5px;
+  border: 1px solid #dde3d6;
+  background: #ffffff;
+  padding: 5px;
+  border-radius: 9px;
+  flex-wrap: wrap;
+}
+.record-filters button {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #748069;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.record-filters button.selected {
+  background: #e8eddf;
+  color: #4d6740;
+  font-weight: 650;
+}
+.record-timeline {
+  display: grid;
+  gap: 14px;
+}
+.record-entry {
+  display: grid;
+  grid-template-columns: 67px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  position: relative;
+}
+.record-entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 54px;
+  bottom: -15px;
+  width: 1px;
+  background: #d6ddca;
+}
+.record-marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-self: start;
+  padding-top: 14px;
+}
+.record-marker .course-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 4px solid #f7f8f8;
+}
+.record-entry-content {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 13px;
+  padding: 20px;
+}
+.record-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.record-entry-heading h3 {
+  font-size: 17px;
+}
+.record-entry-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.record-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  font-size: 12px;
+  color: #859179;
+  margin: 15px 0;
+}
+.record-entry-meta span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.record-entry-progress {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.record-entry-progress .progress-track {
+  flex: 1;
+  height: 9px;
+  background: #e8ecde;
+}
+.record-entry-progress strong {
+  color: #5c744b;
+  font-size: 15px;
+}
+.record-entry-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-top: 14px;
+}
+.record-entry-bottom > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.record-entry-bottom small {
+  color: var(--muted);
+}
+.assistant-welcome-art {
+  width: 165px;
+  margin: -4px auto 7px;
+}
+.assistant-welcome-art .line-illustration {
+  height: 128px;
+  width: 100%;
+}
+.student-content .assistant-page {
+  max-width: none;
+}
+.student-content .chat-panel {
+  border-radius: 18px;
+  background: #ffffff;
+}
+.student-content .chat-welcome {
+  padding: 17px 4px 24px;
+}
+.student-content .suggestions button {
+  background: #f8f8f0;
+  border-color: #e5e8d9;
+}
+.student-content .suggestion-icon {
+  background: #e7eddb;
+  color: #667d55;
+}
+.student-content .chat-message.user .message-bubble {
+  background: #e5eadc;
+  border-color: #dbe2d0;
+}
+@media (max-width: 1000px) {
+  .orders-desk {
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .orders-wallet {
+    padding: 18px;
+  }
+  .records-overview {
+    grid-template-columns: minmax(0, 1.6fr) minmax(210px, 0.9fr);
+  }
+  .record-spotlight {
+    padding: 22px;
+  }
+  .record-spotlight-ring {
+    width: 125px;
+    height: 125px;
+  }
+  .record-spotlight-ring strong {
+    font-size: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .orders-heading h1,
+  .records-heading h1 {
+    font-size: 27px;
+  }
+  .orders-heading p,
+  .records-heading p {
+    font-size: 12px;
+  }
+  .orders-desk {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .orders-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .orders-wallet {
+    padding: 15px;
+    gap: 6px;
+  }
+  .orders-wallet > strong {
+    font-size: 23px;
+  }
+  .orders-wallet-counts {
+    padding: 9px 0;
+    margin: 4px 0;
+  }
+  .orders-wallet-counts b {
+    font-size: 19px;
+  }
+  .orders-help {
+    padding: 14px;
+  }
+  .orders-help h3 {
+    font-size: 13px;
+  }
+  .orders-help > div {
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+  .orders-help .text-link {
+    font-size: 11px;
+  }
+  .records-overview {
+    grid-template-columns: 1fr;
+  }
+  .record-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 17px;
+  }
+  .record-summary h3,
+  .record-summary > a {
+    grid-column: 1/-1;
+  }
+  .record-summary > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .record-summary > div > span {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .record-summary strong {
+    font-size: 21px;
+  }
+  .record-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .record-heading-art {
+    max-width: 120px;
+    max-height: 88px;
+  }
+}
+@media (max-width: 480px) {
+  .orders-rail {
+    grid-template-columns: 1fr;
+  }
+  .orders-help {
+    display: none;
+  }
+  .orders-wallet > strong {
+    font-size: 30px;
+  }
+  .orders-wallet-counts {
+    margin: 3px 0;
+  }
+  .orders-wallet-counts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .orders-wallet-counts b {
+    font-size: 20px;
+  }
+  .orders-heading {
+    align-items: flex-start;
+  }
+  .orders-heading .button {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .orders-desk .order-tabs {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+  }
+  .orders-desk .order-tabs .pill {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .orders-desk .order-search {
+    justify-content: space-between;
+  }
+  .orders-desk .order-search input {
+    flex: 1;
+    max-width: none;
+    font-size: 12px;
+  }
+  .receipt-card .order-top {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .receipt-card .order-main {
+    padding: 13px 12px;
+  }
+  .receipt-card .order-course h3 {
+    font-size: 14px;
+  }
+  .receipt-card .order-amount strong {
+    font-size: 20px;
+  }
+  .receipt-card .order-course {
+    gap: 8px;
+  }
+  .receipt-card .order-course .course-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .receipt-card .order-bottom {
+    padding: 12px;
+  }
+  .record-spotlight {
+    gap: 10px;
+    padding: 19px 16px;
+    min-height: 195px;
+  }
+  .record-spotlight h2 {
+    font-size: 18px;
+  }
+  .record-spotlight p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .record-spotlight-ring {
+    width: 90px;
+    height: 90px;
+    padding: 6px;
+  }
+  .record-spotlight-ring strong {
+    font-size: 23px;
+  }
+  .record-spotlight-ring small {
+    font-size: 10px;
+  }
+  .record-spotlight-actions {
+    gap: 5px;
+  }
+  .record-spotlight-actions .button {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .record-entry {
+    grid-template-columns: 43px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .record-marker .course-icon {
+    width: 43px;
+    height: 43px;
+    border-width: 3px;
+  }
+  .record-entry:not(:last-child)::before {
+    left: 21px;
+  }
+  .record-entry-content {
+    padding: 13px;
+  }
+  .record-entry-heading h3 {
+    font-size: 14px;
+  }
+  .record-entry-heading p,
+  .record-entry-meta {
+    font-size: 11px;
+  }
+  .record-entry-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .record-entry-bottom > div {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .assistant-welcome-art {
+    width: 130px;
+  }
+  .assistant-welcome-art .line-illustration {
+    height: 100px;
+  }
+}

@@ -1,0 +1,543 @@
+/* Home: editorial introduction, compact metrics and a calendar column. */
+.learner-home {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.home-greeting {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.home-greeting h1 {
+  font-size: 35px;
+  margin: 7px 0 5px;
+  font-weight: 720;
+  letter-spacing: -1px;
+}
+.home-greeting p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.home-today {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #718164;
+  font-size: 13px;
+  padding-bottom: 5px;
+  white-space: nowrap;
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(285px, 0.9fr);
+  gap: 18px;
+}
+.home-feature {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  padding: 34px;
+  border: 1px solid #dce3d0;
+  border-radius: 22px;
+  background: linear-gradient(105deg, #f7faf4, #edf2e4);
+}
+.home-feature-copy {
+  position: relative;
+  z-index: 1;
+  width: 60%;
+  min-width: 260px;
+}
+.home-feature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #677955;
+  font-weight: 650;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+.home-feature h2 {
+  font-size: clamp(25px, 2.75vw, 38px);
+  line-height: 1.35;
+  color: #37472e;
+  letter-spacing: -1.05px;
+  font-weight: 730;
+}
+.home-feature p {
+  max-width: 380px;
+  font-size: 13px;
+  color: #6d7862;
+  line-height: 1.85;
+  margin: 13px 0 23px;
+}
+.home-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.home-feature-actions .button {
+  padding: 12px 15px;
+  border-radius: 11px;
+}
+.home-ai-button {
+  background: #f7f8ed;
+  border-color: #d6decc;
+  color: #53684b;
+}
+.home-ai-button:hover {
+  background: white;
+}
+.home-feature-art {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 43%;
+  max-width: 335px;
+}
+.home-feature-art .line-illustration {
+  max-height: 260px;
+}
+.home-spotlight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.home-spotlight-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-spotlight-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #53674b;
+}
+.home-current {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+}
+.home-progress-ring {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  flex: none;
+}
+.home-progress-ring > div {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #ffffff;
+}
+.home-progress-ring strong {
+  font-size: 28px;
+  letter-spacing: -1px;
+  color: #465d3a;
+}
+.home-progress-ring small {
+  color: #7e8973;
+  font-size: 11px;
+}
+.home-current-info {
+  min-width: 0;
+}
+.home-current-info .course-icon {
+  margin-bottom: 8px;
+}
+.home-current-info h3 {
+  line-height: 1.5;
+  font-size: 15px;
+}
+.home-current-info p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.home-spotlight-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.home-spotlight-action:hover {
+  color: var(--primary-dark);
+}
+.home-current-empty {
+  color: #6d805e;
+  text-align: center;
+  padding: 15px 0;
+}
+.home-current-empty svg {
+  margin-bottom: 10px;
+}
+.home-current-empty p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.home-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 16px;
+  border: 1px solid #e0e2d7;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.home-metrics > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 21px;
+  min-width: 0;
+}
+.home-metrics > a:not(:last-child) {
+  border-right: 1px solid #e5e6dc;
+}
+.home-metrics > a:hover {
+  background: #f5f6ee;
+}
+.home-metrics > a > svg:first-child {
+  color: #78886a;
+  flex: none;
+}
+.home-metrics small {
+  display: block;
+  color: #7f896f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.home-metrics strong {
+  display: block;
+  font-size: 27px;
+  font-weight: 720;
+  color: var(--olive-deep);
+  margin-top: 4px;
+}
+.home-metrics .metric-arrow {
+  margin-left: auto;
+  color: #aab6a0;
+}
+.home-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 3px;
+}
+.home-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 9px;
+  margin-bottom: 13px;
+}
+.home-section-heading h2 {
+  font-size: 21px;
+  margin-top: 5px;
+}
+.home-course-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.home-course-grid .course-card {
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 190px;
+}
+.home-calendar-list {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.home-calendar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  min-width: 0;
+}
+.home-calendar-row:not(:last-child) {
+  border-bottom: 1px solid #e7e9de;
+}
+.home-calendar-row:hover {
+  background: #f8f8f0;
+}
+.home-calendar-date {
+  width: 49px;
+  height: 53px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 1px solid #e2e5d6;
+  background: #f1f3e8;
+  border-radius: 9px;
+}
+.home-calendar-date strong {
+  font-size: 22px;
+  line-height: 1.1;
+  color: #586b4a;
+}
+.home-calendar-date small {
+  color: #7f8b70;
+  font-size: 10px;
+}
+.home-calendar-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.home-calendar-row > div strong {
+  font-size: 13px;
+  line-height: 1.6;
+  display: block;
+}
+.home-calendar-row > div small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.home-calendar-row .badge {
+  flex: none;
+}
+.home-calendar-note {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 14px 6px 0;
+}
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.home-shortcuts > a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px;
+}
+.home-shortcuts > a:hover {
+  border-color: #b9c6ad;
+  background: #f5f6ed;
+}
+.home-shortcut-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  background: #ecf0e2;
+  border-radius: 10px;
+  color: #647851;
+  flex: none;
+}
+.home-shortcuts strong,
+.home-shortcuts small {
+  display: block;
+}
+.home-shortcuts small {
+  margin-top: 5px;
+}
+.home-shortcuts > a > svg {
+  margin-left: auto;
+  color: var(--primary);
+}
+.learner-home .page-footer {
+  margin: 2px 0;
+  color: #8b947f;
+}
+@media (max-width: 1080px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  }
+  .home-feature {
+    padding: 27px;
+    min-height: 280px;
+  }
+  .home-feature-copy {
+    min-width: 220px;
+    width: 64%;
+  }
+  .home-feature-art {
+    width: 38%;
+  }
+  .home-spotlight {
+    padding: 18px;
+  }
+  .home-current {
+    gap: 12px;
+  }
+  .home-progress-ring {
+    width: 96px;
+    height: 96px;
+  }
+  .home-progress-ring strong {
+    font-size: 23px;
+  }
+  .home-columns {
+    grid-template-columns: minmax(0, 1.3fr) minmax(290px, 1fr);
+  }
+  .home-metrics > a {
+    padding: 16px;
+    gap: 8px;
+  }
+  .home-metrics .metric-arrow {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .home-columns,
+  .home-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-feature-art {
+    width: 43%;
+    max-width: 320px;
+  }
+  .home-spotlight {
+    padding: 20px;
+    gap: 12px;
+  }
+  .home-current {
+    justify-content: space-between;
+    padding: 9px 0;
+  }
+  .home-current-info {
+    flex: 1;
+  }
+  .home-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-metrics > a:nth-child(2) {
+    border-right: 0;
+  }
+  .home-metrics > a:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 600px) {
+  .learner-home {
+    gap: 17px;
+  }
+  .home-greeting h1 {
+    font-size: 29px;
+  }
+  .home-greeting p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .home-today {
+    display: none;
+  }
+  .home-feature {
+    padding: 23px 21px;
+    min-height: 0;
+    display: block;
+  }
+  .home-feature-copy {
+    width: 100%;
+    min-width: 0;
+  }
+  .home-feature h2 {
+    font-size: 26px;
+  }
+  .home-feature p {
+    font-size: 12px;
+    max-width: 100%;
+    margin-bottom: 16px;
+  }
+  .home-feature-actions {
+    gap: 7px;
+  }
+  .home-feature-actions .button {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .home-feature-art {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    width: 100%;
+    margin: 8px auto -9px;
+    max-width: 230px;
+  }
+  .home-feature-art .line-illustration {
+    max-height: 150px;
+  }
+  .home-spotlight {
+    padding: 17px;
+  }
+  .home-current {
+    gap: 15px;
+  }
+  .home-metrics > a {
+    padding: 13px;
+    gap: 7px;
+  }
+  .home-metrics small {
+    font-size: 10px;
+  }
+  .home-metrics strong {
+    font-size: 22px;
+  }
+  .home-section-heading h2 {
+    font-size: 19px;
+  }
+  .home-course-grid {
+    gap: 10px;
+  }
+  .home-course-grid .course-card {
+    padding: 12px;
+    min-height: 0;
+  }
+  .home-shortcuts {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .home-shortcuts > a {
+    padding: 12px;
+  }
+  .home-calendar-row {
+    padding: 12px;
+  }
+}
