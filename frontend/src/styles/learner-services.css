@@ -42,7 +42,7 @@
   gap: 6px;
   align-items: center;
   padding: 2px 8px;
-  color: #73836b;
+  color: #7e7e7e;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -50,7 +50,7 @@
   border-left: 1px solid var(--line);
 }
 .classroom-totals strong {
-  color: #4a6541;
+  color: #5d5d5d;
   font-size: 17px;
   margin-left: 3px;
 }
@@ -96,8 +96,8 @@
   border-color: transparent;
 }
 .classroom-sidebar .teaching-track-tab.selected {
-  border-color: #d5decf;
-  background: #eff3e9;
+  border-color: #dbdbdb;
+  background: #f1f1f1;
 }
 .classroom-sidebar .teaching-track-tab .course-icon {
   width: 35px;
@@ -120,20 +120,20 @@
   min-width: 0;
 }
 .classroom-main .teaching-overview {
-  background: linear-gradient(110deg, #fff, #f2f5ed);
-  border-left: 4px solid #819472;
+  background: linear-gradient(110deg, #fff, #f4f4f4);
+  border-left: 4px solid #686868;
   border-radius: 12px;
 }
 .classroom-main .teaching-grid {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 }
 .classroom-main .certificate-panel {
-  border: 1px solid #e4decb;
-  background: #fffdf9;
+  border: 1px solid #dedede;
+  background: #fdfdfd;
 }
 .classroom-main .lesson-number {
-  background: #edf1e8;
-  color: #667d57;
+  background: #efefef;
+  color: #757575;
 }
 .support-workspace {
   display: grid;
@@ -171,9 +171,9 @@
   font-size: 13px;
 }
 .support-navigation .service-tab.selected {
-  background: #e9efe3;
-  border-color: #dbe5d4;
-  color: #526c47;
+  background: #ededed;
+  border-color: #e2e2e2;
+  color: #646464;
 }
 .support-navigation .service-tab > span {
   margin-left: auto;
@@ -189,7 +189,7 @@
 .support-aside-art h3 {
   font-size: 14px;
   margin: 5px 0 6px;
-  color: #53684b;
+  color: #616161;
 }
 .support-aside-art p {
   font-size: 11px;
@@ -244,12 +244,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #78876e;
+  color: #828282;
   font-size: 12px;
 }
 .knowledge-inline-metrics b {
   font-size: 19px;
-  color: #57704a;
+  color: #686868;
 }
 .knowledge-space .knowledge-index {
   margin-bottom: 17px;
@@ -269,7 +269,7 @@
   margin: 0;
 }
 .knowledge-query-panel {
-  border-top: 3px solid #8ba17c;
+  border-top: 3px solid #9a9a9a;
   min-height: 390px;
 }
 .finance-balance {
@@ -288,20 +288,20 @@
   flex-direction: column;
   gap: 9px;
   align-items: flex-start;
-  background: linear-gradient(125deg, #607550, #4b6241);
+  background: linear-gradient(125deg, #303030, #1d1d1d);
   color: #fff;
   padding: 23px 29px;
 }
 .finance-balance-primary > span {
   font-size: 13px;
-  color: #e5edde;
+  color: #eaeaea;
 }
 .finance-balance-primary strong {
   font-size: 36px;
   letter-spacing: -0.8px;
 }
 .finance-balance-primary small {
-  color: #e4ebda;
+  color: #e8e8e8;
   font-size: 11px;
 }
 .finance-balance-secondary {
@@ -316,7 +316,7 @@
   align-items: center;
   padding: 17px 3px;
   font-size: 13px;
-  color: #687a60;
+  color: #747474;
 }
 .finance-balance-secondary > div + div {
   border-top: 1px solid var(--line);
@@ -325,7 +325,7 @@
   margin-left: auto;
   white-space: nowrap;
   font-size: 23px;
-  color: #405639;
+  color: #4f4f4f;
 }
 .finance-space .finance-tabs {
   border-bottom: 1px solid var(--line);
@@ -336,7 +336,7 @@
   border-radius: 13px;
 }
 .finance-space .admin-table th {
-  background: #f5f7f5;
+  background: #f6f6f6;
 }
 .exam-intro {
   display: flex;
@@ -365,8 +365,8 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  background: #edf2e8;
-  color: #62775a;
+  background: #f0f0f0;
+  color: #707070;
   padding: 7px 9px;
   border-radius: 7px;
 }
@@ -390,14 +390,14 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  color: #6e7b67;
+  color: #777777;
   font-size: 12px;
   line-height: 1.65;
   margin-bottom: 15px;
 }
 .exam-rules-rail svg {
   flex: none;
-  color: #829574;
+  color: #8f8f8f;
 }
 .exam-rules-rail .text-link {
   margin-top: 10px;
@@ -423,7 +423,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .exam-main .exam-card {
-  border-top: 3px solid #a3b295;
+  border-top: 3px solid #adadad;
   border-radius: 12px;
 }
 .queue-overview {
@@ -460,8 +460,8 @@
   height: 43px;
   display: grid;
   place-items: center;
-  background: #eaf0e4;
-  color: #668057;
+  background: #eeeeee;
+  color: #787878;
   border-radius: 50%;
 }
 .queue-steps strong {
@@ -472,12 +472,12 @@
   line-height: 1.4;
 }
 .queue-step-arrow {
-  color: #9baa90;
+  color: #a5a5a5;
   flex: none;
 }
 .queue-counts {
-  background: #f4f6ef;
-  border: 1px solid #e0e6d8;
+  background: #f5f5f5;
+  border: 1px solid #e4e4e4;
   border-radius: 14px;
   padding: 18px;
   display: grid;
@@ -488,21 +488,21 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  color: #77856b;
+  color: #808080;
   padding: 8px 0;
 }
 .queue-counts > div:not(:last-child) {
-  border-bottom: 1px solid #dce3d4;
+  border-bottom: 1px solid #e0e0e0;
 }
 .queue-counts strong {
   font-size: 24px;
-  color: #5d754e;
+  color: #6d6d6d;
 }
 .queue-entry {
-  border-left: 4px solid #ced8c4;
+  border-left: 4px solid #d4d4d4;
 }
 .queue-entry.offered-entry {
-  border-left-color: #789365;
+  border-left-color: #8a8a8a;
 }
 .login-line-art {
   position: absolute;
@@ -735,7 +735,7 @@
   }
   .queue-counts > div:not(:last-child) {
     border-bottom: 0;
-    border-right: 1px solid #dce3d4;
+    border-right: 1px solid #e0e0e0;
   }
   .exam-intro {
     padding: 16px;
@@ -776,11 +776,11 @@
   max-width: 34%;
   flex: none;
   opacity: 1;
-  color: #7b8768;
+  color: #828282;
 }
 .coupon-hero {
-  background: linear-gradient(110deg, #fff, #f4efe3);
-  border-color: #e7e2d6;
+  background: linear-gradient(110deg, #fff, #efefef);
+  border-color: #e2e2e2;
 }
 .review-journal-heading {
   display: flex;
@@ -823,12 +823,12 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
   padding: 8px 0;
-  color: #79846f;
+  color: #808080;
   font-size: 12px;
 }
 .review-journal-summary strong {
   font-size: 23px;
-  color: #617951;
+  color: #717171;
 }
 .review-journal-main {
   min-width: 0;
@@ -837,7 +837,7 @@
   grid-template-columns: 1fr;
 }
 .review-journal-main .review-own-card {
-  border-left: 4px solid #cbd7bf;
+  border-left: 4px solid #d3d3d3;
   padding: 22px;
 }
 .review-journal-main .review-own-card .review-comment {

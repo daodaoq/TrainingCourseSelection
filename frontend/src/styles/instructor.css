@@ -1,11 +1,11 @@
 .teacher-shell {
   min-height: 100vh;
-  background: #f1f5ec;
-  color: #263830;
+  background: #f3f3f3;
+  color: #343434;
 }
 .teacher-topbar {
   background: #fff;
-  border-bottom: 1px solid #e7eee4;
+  border-bottom: 1px solid #ececec;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -28,8 +28,8 @@
   gap: 6px;
   align-items: center;
   font-size: 12px;
-  background: #e7eee4;
-  color: #3b5045;
+  background: #ececec;
+  color: #4b4b4b;
   border-radius: 8px;
   padding: 7px 10px;
   white-space: nowrap;
@@ -45,14 +45,14 @@
   align-items: center;
   gap: 7px;
   text-decoration: none;
-  color: #636d69;
+  color: #6b6b6b;
   padding: 12px 14px;
   border-radius: 8px;
   font-size: 14px;
 }
 .teacher-nav a.active {
-  color: #3b5045;
-  background: #e7eee4;
+  color: #4b4b4b;
+  background: #ececec;
   font-weight: 600;
 }
 .teacher-account {
@@ -66,7 +66,7 @@
   gap: 10px;
   border: 0;
   background: transparent;
-  color: #3b5045;
+  color: #4b4b4b;
   white-space: nowrap;
 }
 .teacher-account-menu {
@@ -75,9 +75,9 @@
   right: 0;
   background: white;
   min-width: 156px;
-  border: 1px solid #e7eee4;
+  border: 1px solid #ececec;
   border-radius: 10px;
-  box-shadow: 0 7px 20px #26383018;
+  box-shadow: 0 7px 20px #34343418;
   padding: 7px;
   z-index: 10;
 }
@@ -90,14 +90,14 @@
   padding: 11px;
   background: white;
   border: 0;
-  color: #48534f;
+  color: #505050;
   cursor: pointer;
   text-decoration: none;
   font: inherit;
 }
 .teacher-account-menu button:hover,
 .teacher-account-menu a:hover {
-  background: #f1f5ec;
+  background: #f3f3f3;
 }
 .teacher-content {
   max-width: 1300px;
@@ -106,14 +106,14 @@
 }
 .teacher-footer {
   text-align: center;
-  color: #747c79;
+  color: #7a7a7a;
   font-size: 12px;
   padding: 20px;
 }
 .teacher-hero {
   padding: 32px;
-  border: 1px solid #dbece9;
-  background: linear-gradient(110deg, #f0faf8, #f1f5ec);
+  border: 1px solid #e8e8e8;
+  background: linear-gradient(110deg, #f8f8f8, #f3f3f3);
   border-radius: 14px;
   display: flex;
   justify-content: space-between;
@@ -123,18 +123,18 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  color: #3b5045;
+  color: #4b4b4b;
 }
 .teacher-hero h2 {
   font-size: 29px;
   margin: 10px 0;
 }
 .teacher-hero p {
-  color: #636d69;
+  color: #6b6b6b;
   margin: 0;
 }
 .teacher-hero-icon {
-  color: #62836d;
+  color: #7a7a7a;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -171,8 +171,8 @@
   padding: 22px;
 }
 .teacher-class-card:hover {
-  border-color: #769580;
-  box-shadow: 0 7px 20px #2638300d;
+  border-color: #8d8d8d;
+  box-shadow: 0 7px 20px #3434340d;
 }
 .teacher-class-heading {
   display: flex;
@@ -189,7 +189,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #636d69;
+  color: #6b6b6b;
   font-size: 13px;
 }
 .teacher-card-footer {
@@ -198,8 +198,8 @@
   align-items: center;
   margin-top: 9px;
   padding-top: 15px;
-  border-top: 1px solid #e7e9e8;
-  color: #3b5045;
+  border-top: 1px solid #e9e9e9;
+  color: #4b4b4b;
   font-weight: 600;
 }
 .teacher-back {
@@ -223,13 +223,13 @@
   align-items: center;
   gap: 7px;
   margin-left: auto;
-  color: #3b5045;
+  color: #4b4b4b;
   white-space: nowrap;
 }
 .teacher-section-tabs {
   display: flex;
   gap: 14px;
-  border-bottom: 1px solid #dddfe4;
+  border-bottom: 1px solid #dfdfdf;
   margin-bottom: 20px;
   overflow-x: auto;
 }
@@ -242,13 +242,13 @@
   gap: 7px;
   align-items: center;
   white-space: nowrap;
-  color: #636d69;
+  color: #6b6b6b;
   font: inherit;
   cursor: pointer;
 }
 .teacher-section-tabs button.selected {
-  border-bottom-color: #3b5045;
-  color: #3b5045;
+  border-bottom-color: #4b4b4b;
+  color: #4b4b4b;
   font-weight: 600;
 }
 .teacher-progress {
@@ -259,7 +259,7 @@
 }
 .teacher-progress progress {
   width: 100px;
-  accent-color: #3b5045;
+  accent-color: #4b4b4b;
 }
 .instructor-actions {
   display: flex;
@@ -276,12 +276,12 @@
   align-items: center;
   gap: 10px;
   padding: 12px;
-  border: 1px solid #d5e2d4;
+  border: 1px solid #dedede;
   border-radius: 8px;
 }
 .instructor-assigned-item small {
   display: block;
-  color: #636d69;
+  color: #6b6b6b;
   margin-top: 6px;
 }
 .instructor-assign-form {
@@ -289,8 +289,8 @@
 }
 .instructor-confirm {
   margin-top: 10px;
-  border: 1px solid #f0d2a2;
-  background: #fff9ee;
+  border: 1px solid #d5d5d5;
+  background: #f9f9f9;
   padding: 12px;
   border-radius: 8px;
 }

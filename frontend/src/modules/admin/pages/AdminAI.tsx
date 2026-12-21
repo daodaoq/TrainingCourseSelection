@@ -62,7 +62,7 @@ export function AdminAI() {
                 <div
                   style={{
                     width: (data?.requests ? (data.local / data.requests) * 100 : 0) + '%',
-                    background: '#6bb39b',
+                    background: '#a2a2a2',
                   }}
                 />
               </div>

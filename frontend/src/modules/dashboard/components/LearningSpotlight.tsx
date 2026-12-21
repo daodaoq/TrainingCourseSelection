@@ -21,7 +21,7 @@ export function LearningSpotlight({ records }: { records: Learning[] }) {
             <div
               className="home-progress-ring"
               style={{
-                background: 'conic-gradient(var(--primary) ' + current.progress + '%, #e9e9df 0)',
+                background: 'conic-gradient(var(--primary) ' + current.progress + '%, #e8e8e8 0)',
               }}
             >
               <div>

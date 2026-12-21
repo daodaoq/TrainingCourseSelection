@@ -44,7 +44,7 @@
   justify-content: center;
   gap: 10px;
   padding: 28px;
-  color: #747c79;
+  color: #7a7a7a;
   font-size: 12px;
 }
 .chunks-view {
@@ -62,7 +62,7 @@
 }
 .chunk-preview-list article {
   border: 1px solid var(--line);
-  background: #f1f5ec;
+  background: #f3f3f3;
   border-radius: 8px;
   padding: 12px;
 }
@@ -77,5 +77,5 @@
   white-space: pre-wrap;
   font-size: 12px;
   line-height: 1.7;
-  color: #636d69;
+  color: #6b6b6b;
 }

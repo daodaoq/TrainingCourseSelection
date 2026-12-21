@@ -1,25 +1,25 @@
 /* Extended learning services */
 .badge.waiting,
 .badge.submitted {
-  background: #fff3df;
-  color: #bf8529;
+  background: #f4f4f4;
+  color: #8b8b8b;
 }
 .badge.offered,
 .badge.fulfilled,
 .badge.graded {
-  background: #e9f8ef;
-  color: #24976b;
+  background: #f4f4f4;
+  color: #7b7b7b;
 }
 .badge.expired {
-  background: #f0f2f2;
-  color: #747c79;
+  background: #f2f2f2;
+  color: #7a7a7a;
 }
 .queue-rank {
   display: flex;
   gap: 7px;
   align-items: center;
   font-size: 13px;
-  color: #636d69;
+  color: #6b6b6b;
   margin-top: 12px;
 }
 .queue-rank strong {
@@ -30,8 +30,8 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #a96828;
-  background: #fff5e7;
+  color: #717171;
+  background: #f6f6f6;
   padding: 11px 13px;
   border-radius: 9px;
 }
@@ -43,7 +43,7 @@
   font-size: 13px;
 }
 .expiry-block small {
-  color: #bd945e;
+  color: #999999;
   margin-top: 4px;
 }
 .notification-bell {
@@ -56,7 +56,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 3px;
-  background: #df5863;
+  background: #757575;
   color: white;
   border-radius: 12px;
   font-size: 10px;
@@ -82,8 +82,8 @@
   min-width: 0;
 }
 .teaching-track-tab.selected {
-  border-color: #879776;
-  background: #fafbf7;
+  border-color: #919191;
+  background: #fafafa;
 }
 .teaching-track-tab > div {
   flex: 1;
@@ -126,7 +126,7 @@
 }
 .teaching-progress span {
   font-size: 13px;
-  color: #747c79;
+  color: #7a7a7a;
 }
 .teaching-progress strong {
   color: var(--primary);
@@ -155,7 +155,7 @@
   align-items: center;
   gap: 12px;
   padding: 15px 0;
-  border-bottom: 1px solid #e7e9e8;
+  border-bottom: 1px solid #e9e9e9;
 }
 .lesson-row:last-child,
 .assignment-row:last-child {
@@ -166,8 +166,8 @@
   place-items: center;
   width: 39px;
   height: 39px;
-  background: #e9eee1;
-  color: #6d805e;
+  background: #ececec;
+  color: #555555;
   border-radius: 9px;
   font-weight: 700;
   flex: none;
@@ -180,7 +180,7 @@
 .lesson-row p,
 .assignment-row p {
   font-size: 12px;
-  color: #747c79;
+  color: #7a7a7a;
   margin: 4px 0;
   line-height: 1.5;
 }
@@ -215,8 +215,8 @@
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: #fff0d6;
-  color: #c59142;
+  background: #f1f1f1;
+  color: #969696;
   flex: none;
 }
 .certificate-panel p {
@@ -227,16 +227,16 @@
 .certificate-print {
   text-align: center;
   padding: 28px 20px;
-  border: 4px double #cfbb81;
+  border: 4px double #bbbbbb;
   background: #ffffff;
-  color: #5c543c;
+  color: #545454;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 15px;
 }
 .certificate-print svg {
-  color: #b99142;
+  color: #949494;
 }
 .certificate-print h2 {
   font-size: 24px;
@@ -244,8 +244,8 @@
 }
 .certificate-print h3 {
   font-size: 24px;
-  color: #342d23;
-  border-bottom: 1px solid #b9a574;
+  color: #2e2e2e;
+  border-bottom: 1px solid #a6a6a6;
   padding: 0 24px 5px;
 }
 .certificate-print p {
@@ -255,11 +255,11 @@
 .certificate-kicker {
   font-size: 10px;
   letter-spacing: 1.5px;
-  color: #a78649;
+  color: #898989;
 }
 .certificate-code {
   font-size: 11px;
-  color: #917e55;
+  color: #7f7f7f;
 }
 .center-action {
   text-align: center;
@@ -280,17 +280,17 @@
   background: #fff;
   padding: 12px 19px;
   font-weight: 600;
-  color: #636d69;
+  color: #6b6b6b;
   font-size: 13px;
 }
 .service-tab.selected {
-  background: #e9eee1;
-  color: #596d4e;
-  border-color: #dce3d1;
+  background: #ececec;
+  color: #676767;
+  border-color: #e0e0e0;
 }
 .service-tab span {
   border-radius: 20px;
-  background: #dd5361;
+  background: #717171;
   color: white;
   font-size: 10px;
   min-width: 17px;
@@ -321,15 +321,15 @@
   border: 0;
 }
 .notice-row.unread {
-  background: #fafbf7;
+  background: #fafafa;
 }
 .notice-icon {
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
-  background: #e9eee1;
-  color: #596d4e;
+  background: #ececec;
+  color: #676767;
   border-radius: 9px;
   flex: none;
 }
@@ -341,14 +341,14 @@
 }
 .notice-row p {
   font-size: 13px;
-  color: #747c79;
+  color: #7a7a7a;
   margin: 5px 0;
   line-height: 1.6;
 }
 .unread-dot {
   width: 7px;
   height: 7px;
-  background: #d9606e;
+  background: #7b7b7b;
   border-radius: 50%;
 }
 .ticket-grid {
@@ -371,7 +371,7 @@
   border-bottom: 0;
 }
 .ticket-list-item.selected {
-  background: #f4f6ee;
+  background: #f5f5f5;
   border-left: 3px solid var(--primary);
 }
 .ticket-list-item strong {
@@ -397,14 +397,14 @@
 }
 .ticket-message {
   border-radius: 10px;
-  background: #f1f5ec;
-  border: 1px solid #e7eee4;
+  background: #f3f3f3;
+  border: 1px solid #ececec;
   padding: 12px 14px;
   max-width: 95%;
 }
 .ticket-message.admin {
-  background: #f4f6ee;
-  border-color: #e9eee1;
+  background: #f5f5f5;
+  border-color: #ececec;
   align-self: flex-end;
 }
 .ticket-message > div {
@@ -415,12 +415,12 @@
 }
 .ticket-message strong {
   font-size: 12px;
-  color: #53715f;
+  color: #696969;
 }
 .ticket-message p {
   font-size: 13px;
   line-height: 1.7;
-  color: #48534f;
+  color: #505050;
   white-space: pre-wrap;
   margin-top: 8px;
 }
@@ -457,7 +457,7 @@
   align-items: center;
   justify-content: space-between;
   margin: 15px 0 8px;
-  color: #636d69;
+  color: #6b6b6b;
   font-size: 13px;
 }
 .metric-caption strong {
@@ -466,14 +466,14 @@
 .metric-bar {
   height: 8px;
   width: 130px;
-  background: #e9eee1;
+  background: #ececec;
   border-radius: 10px;
   overflow: hidden;
 }
 .metric-bar span {
   height: 100%;
   display: block;
-  background: #6d805e;
+  background: #555555;
   border-radius: 10px;
 }
 .student-content .assistant-page {
@@ -502,7 +502,7 @@
   padding: 12px 13px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
-  color: #48534f;
+  color: #505050;
 }
 .conversation-heading strong {
   flex: 1;
@@ -520,10 +520,10 @@
   margin-bottom: 4px;
 }
 .conversation-item.selected {
-  background: #e9eee1;
+  background: #ececec;
 }
 .conversation-item:hover {
-  background: #f4f6ee;
+  background: #f5f5f5;
 }
 .conversation-title {
   text-align: left;
@@ -540,7 +540,7 @@
 }
 .conversation-title strong {
   font-size: 12px;
-  color: #303932;
+  color: #373737;
   font-weight: 600;
 }
 .conversation-title small {
@@ -553,7 +553,7 @@
 }
 .conversation-empty {
   font-size: 12px;
-  color: #88918e;
+  color: #8f8f8f;
   padding: 15px;
   line-height: 1.6;
 }
@@ -618,7 +618,7 @@
     display: block;
   }
   .student-nav.visible > a.active {
-    background: #e9eee1;
+    background: #ececec;
   }
   .student-nav.visible > a.active:after {
     display: none;

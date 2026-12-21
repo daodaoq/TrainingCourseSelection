@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #718164;
+  color: #7c7c7c;
   font-size: 13px;
   padding-bottom: 5px;
   white-space: nowrap;
@@ -41,9 +41,9 @@
   display: flex;
   align-items: center;
   padding: 34px;
-  border: 1px solid #dce3d0;
+  border: 1px solid #e0e0e0;
   border-radius: 22px;
-  background: linear-gradient(105deg, #f7faf4, #edf2e4);
+  background: linear-gradient(105deg, #f9f9f9, #f0f0f0);
 }
 .home-feature-copy {
   position: relative;
@@ -55,7 +55,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #677955;
+  color: #737373;
   font-weight: 650;
   font-size: 12px;
   margin-bottom: 15px;
@@ -63,14 +63,14 @@
 .home-feature h2 {
   font-size: clamp(25px, 2.75vw, 38px);
   line-height: 1.35;
-  color: #37472e;
+  color: #222222;
   letter-spacing: -1.05px;
   font-weight: 730;
 }
 .home-feature p {
   max-width: 380px;
   font-size: 13px;
-  color: #6d7862;
+  color: #747474;
   line-height: 1.85;
   margin: 13px 0 23px;
 }
@@ -84,9 +84,9 @@
   border-radius: 11px;
 }
 .home-ai-button {
-  background: #f7f8ed;
-  border-color: #d6decc;
-  color: #53684b;
+  background: #f7f7f7;
+  border-color: #dbdbdb;
+  color: #616161;
 }
 .home-ai-button:hover {
   background: white;
@@ -125,7 +125,7 @@
   gap: 7px;
   font-weight: 700;
   font-size: 14px;
-  color: #53674b;
+  color: #616161;
 }
 .home-current {
   display: flex;
@@ -154,10 +154,10 @@
 .home-progress-ring strong {
   font-size: 28px;
   letter-spacing: -1px;
-  color: #465d3a;
+  color: #565656;
 }
 .home-progress-ring small {
-  color: #7e8973;
+  color: #858585;
   font-size: 11px;
 }
 .home-current-info {
@@ -191,7 +191,7 @@
   color: var(--primary-dark);
 }
 .home-current-empty {
-  color: #6d805e;
+  color: #555555;
   text-align: center;
   padding: 15px 0;
 }
@@ -208,7 +208,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   border-radius: 16px;
-  border: 1px solid #e0e2d7;
+  border: 1px solid #e1e1e1;
   background: #ffffff;
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -221,18 +221,18 @@
   min-width: 0;
 }
 .home-metrics > a:not(:last-child) {
-  border-right: 1px solid #e5e6dc;
+  border-right: 1px solid #e5e5e5;
 }
 .home-metrics > a:hover {
-  background: #f5f6ee;
+  background: #f5f5f5;
 }
 .home-metrics > a > svg:first-child {
-  color: #78886a;
+  color: #828282;
   flex: none;
 }
 .home-metrics small {
   display: block;
-  color: #7f896f;
+  color: #858585;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -240,12 +240,12 @@
   display: block;
   font-size: 27px;
   font-weight: 720;
-  color: var(--olive-deep);
+  color: var(--ink-deep);
   margin-top: 4px;
 }
 .home-metrics .metric-arrow {
   margin-left: auto;
-  color: #aab6a0;
+  color: #b2b2b2;
 }
 .home-columns {
   display: grid;
@@ -290,10 +290,10 @@
   min-width: 0;
 }
 .home-calendar-row:not(:last-child) {
-  border-bottom: 1px solid #e7e9de;
+  border-bottom: 1px solid #e8e8e8;
 }
 .home-calendar-row:hover {
-  background: #f8f8f0;
+  background: #f7f7f7;
 }
 .home-calendar-date {
   width: 49px;
@@ -303,17 +303,17 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  border: 1px solid #e2e5d6;
-  background: #f1f3e8;
+  border: 1px solid #e3e3e3;
+  background: #f2f2f2;
   border-radius: 9px;
 }
 .home-calendar-date strong {
   font-size: 22px;
   line-height: 1.1;
-  color: #586b4a;
+  color: #656565;
 }
 .home-calendar-date small {
-  color: #7f8b70;
+  color: #868686;
   font-size: 10px;
 }
 .home-calendar-row > div {
@@ -357,17 +357,17 @@
   padding: 18px;
 }
 .home-shortcuts > a:hover {
-  border-color: #b9c6ad;
-  background: #f5f6ed;
+  border-color: #c1c1c1;
+  background: #f5f5f5;
 }
 .home-shortcut-icon {
   display: grid;
   place-items: center;
   width: 45px;
   height: 45px;
-  background: #ecf0e2;
+  background: #eeeeee;
   border-radius: 10px;
-  color: #647851;
+  color: #717171;
   flex: none;
 }
 .home-shortcuts strong,
@@ -383,7 +383,7 @@
 }
 .learner-home .page-footer {
   margin: 2px 0;
-  color: #8b947f;
+  color: #919191;
 }
 @media (max-width: 1080px) {
   .home-hero-grid {

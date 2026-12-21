@@ -12,8 +12,8 @@
   grid-template-columns: 160px minmax(150px, 1fr) minmax(120px, 0.7fr);
   gap: 24px;
   padding: 24px;
-  border: 1px solid #e7eee4;
-  background: #fafbf7;
+  border: 1px solid #ececec;
+  background: #fafafa;
   border-radius: 12px;
   margin: 16px 0;
   align-items: center;
@@ -30,21 +30,21 @@
 }
 .review-overall small {
   font-size: 16px;
-  color: #636d69;
+  color: #6b6b6b;
 }
 .review-overall p {
   margin: 0;
-  color: #636d69;
+  color: #6b6b6b;
   font-size: 12px;
 }
 .review-stars {
   display: inline-flex;
   gap: 3px;
-  color: #e7a62b;
+  color: #ababab;
   white-space: nowrap;
 }
 .review-stars .unfilled {
-  color: #a0a8a6;
+  color: #a6a6a6;
 }
 .review-histogram {
   display: grid;
@@ -55,7 +55,7 @@
   grid-template-columns: 32px minmax(45px, 1fr) 24px;
   gap: 8px;
   align-items: center;
-  color: #636d69;
+  color: #6b6b6b;
   font-size: 12px;
 }
 .review-histogram-row progress {
@@ -63,39 +63,39 @@
   height: 7px;
   border: 0;
   border-radius: 8px;
-  background: #e7eee4;
+  background: #ececec;
   overflow: hidden;
-  accent-color: #e7a62b;
+  accent-color: #ababab;
 }
 .review-histogram-row progress::-webkit-progress-bar {
-  background: #e7eee4;
+  background: #ececec;
   border-radius: 8px;
 }
 .review-histogram-row progress::-webkit-progress-value {
-  background: #e7a62b;
+  background: #ababab;
   border-radius: 8px;
 }
 .review-dimensions {
   display: grid;
   gap: 13px;
-  border-left: 1px solid #e7eee4;
+  border-left: 1px solid #ececec;
   padding-left: 20px;
 }
 .review-dimensions > div {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #636d69;
+  color: #6b6b6b;
 }
 .review-dimensions strong {
-  color: #263830;
+  color: #343434;
 }
 .review-card-list {
   display: grid;
   gap: 12px;
 }
 .review-card {
-  border: 1px solid #e7eee4;
+  border: 1px solid #ececec;
   border-radius: 10px;
   padding: 18px;
 }
@@ -111,7 +111,7 @@
 }
 .review-card-top .table-course small {
   display: block;
-  color: #747c79;
+  color: #7a7a7a;
   margin-top: 4px;
   font-size: 12px;
 }
@@ -120,18 +120,18 @@
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
-  color: #636d69;
+  color: #6b6b6b;
   margin: 12px 0 8px;
 }
 .review-comment {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #3b5045;
+  color: #4b4b4b;
   line-height: 1.75;
   margin: 10px 0;
 }
 .review-response {
-  background: #f1f5ec;
+  background: #f3f3f3;
   padding: 12px 15px;
   border-radius: 8px;
   margin-top: 12px;
@@ -141,7 +141,7 @@
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: #53715f;
+  color: #696969;
 }
 .review-response p {
   margin: 7px 0;
@@ -151,8 +151,8 @@
   line-height: 1.65;
 }
 .review-own-preview {
-  border: 1px solid #d5e2d4;
-  background: #f1f5ec;
+  border: 1px solid #dedede;
+  background: #f3f3f3;
   padding: 14px;
   border-radius: 9px;
   margin: 12px 0 18px;
@@ -170,8 +170,8 @@
   margin: 10px 0 0;
 }
 .review-eligibility {
-  background: #f1f5ec;
-  color: #636d69;
+  background: #f3f3f3;
+  color: #6b6b6b;
   padding: 12px;
   border-radius: 8px;
   font-size: 13px;
@@ -180,8 +180,8 @@
   margin: 8px 0;
   padding: 10px;
   border-radius: 8px;
-  background: #fff7e7;
-  color: #996a20;
+  background: #f8f8f8;
+  color: #6f6f6f;
   font-size: 13px;
 }
 .review-editor-ratings {
@@ -205,11 +205,11 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  color: #a0a8a6;
+  color: #a6a6a6;
   padding: 3px;
 }
 .review-rating-buttons button.selected {
-  color: #e7a62b;
+  color: #ababab;
 }
 .admin-form .review-anonymous {
   display: flex;
@@ -268,7 +268,7 @@
   }
   .review-dimensions {
     border-left: 0;
-    border-top: 1px solid #e7eee4;
+    border-top: 1px solid #ececec;
     padding: 14px 0 0;
     grid-column: 1 / -1;
     grid-template-columns: repeat(3, 1fr);

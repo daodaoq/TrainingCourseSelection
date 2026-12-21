@@ -104,7 +104,7 @@ export function LearningPage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 style={{
-                  background: 'conic-gradient(var(--primary) ' + current.progress + '%, #dce3d2 0)',
+                  background: 'conic-gradient(var(--primary) ' + current.progress + '%, #e0e0e0 0)',
                 }}
               >
                 <div>
