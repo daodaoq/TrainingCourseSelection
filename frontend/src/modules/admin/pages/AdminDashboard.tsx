@@ -15,7 +15,7 @@ export function AdminDashboard() {
   ]
   return (
     <>
-      <PageHeader title="教务概览" description="实时了解培训课程、学员报名与教学运营情况。" />
+      <PageHeader title="教务概览" />
       <LoadState {...r} retry={r.refresh}>
         <div className="stats-grid">
           {cards.map((c) => (
@@ -62,7 +62,6 @@ export function AdminDashboard() {
         <div className="section-heading">
           <div>
             <h2>最新报名订单</h2>
-            <p>跟踪最新报名业务动态。</p>
           </div>
           <Link className="text-link" to="/admin/orders">
             全部订单 <ArrowRight size={16} />

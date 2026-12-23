@@ -1,4 +1,4 @@
-import { Search, ShieldCheck } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
 import { api, dateTime, query } from '../../../shared/api'
@@ -27,7 +27,7 @@ export function AdminAuditPage() {
     <>
       <PageHeader
         title="管理员操作审计"
-        description="记录教务管理写操作、请求标识、响应状态和耗时，支持按路径检索。"
+        description="仅记录请求元数据，不记录密码、模型密钥或私有聊天正文。"
       />
       <div className="filter-panel inline-filter">
         <div className="search-input">
@@ -81,9 +81,6 @@ export function AdminAuditPage() {
         </AdminTable>
         {r.data && <Pagination {...r.data} onChange={setPage} />}
       </LoadState>
-      <div className="notice">
-        <ShieldCheck size={18} /> 审计日志只记录请求元数据，不记录密码、模型密钥或私有聊天正文。
-      </div>
     </>
   )
 }

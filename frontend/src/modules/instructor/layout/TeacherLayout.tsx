@@ -1,8 +1,19 @@
-import { BookOpenCheck, ChevronDown, GraduationCap, LogOut, Menu, UserRound, X } from 'lucide-react'
+import {
+  BookOpenCheck,
+  ChevronDown,
+  GraduationCap,
+  LogOut,
+  Menu,
+  UserRound,
+  X,
+  FolderOpen,
+  Sparkles,
+} from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
 import { Logo } from '../../../shared/ui'
+import { Avatar } from '../../../shared/Avatar'
 
 export function TeacherLayout() {
   const { user, logout } = useAuth()
@@ -29,6 +40,12 @@ export function TeacherLayout() {
             <NavLink to="/teacher" end onClick={() => setMobile(false)}>
               <BookOpenCheck size={18} /> 我的授课
             </NavLink>
+            <NavLink to="/teacher/resources" onClick={() => setMobile(false)}>
+              <FolderOpen size={18} /> 课程资源
+            </NavLink>
+            <NavLink to="/teacher/assistant" onClick={() => setMobile(false)}>
+              <Sparkles size={18} /> AI 教学助手
+            </NavLink>
             <NavLink to="/teacher/account" onClick={() => setMobile(false)}>
               <UserRound size={18} /> 账号安全
             </NavLink>
@@ -39,7 +56,7 @@ export function TeacherLayout() {
               aria-expanded={accountMenu}
               onClick={() => setAccountMenu(!accountMenu)}
             >
-              <span className="avatar">{user?.displayName[0]}</span>
+              <Avatar user={user} />
               <strong>{user?.displayName}</strong>
               <ChevronDown size={15} />
             </button>
@@ -59,7 +76,6 @@ export function TeacherLayout() {
       <main className="teacher-content">
         <Outlet />
       </main>
-      <footer className="teacher-footer">学途无忧 · 教学协同平台</footer>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { api, query } from '../../../shared/api'
 import { Pagination, type PageResult } from '../../../shared/Pagination'
 import type { Course, TrainingClass } from '../../../shared/types'
 import { LoadState } from '../../../shared/ui'
+import { IconTile } from '../../../shared/IconTile'
 import { useRequest } from '../../../shared/useRequest'
 import { ClassCardList } from '../components/ClassCardList'
 import { ScheduleIllustration } from '../../../shared/illustrations/ScheduleIllustration'
@@ -29,16 +30,20 @@ export function ClassesPage() {
       <header className="schedule-heading">
         <div>
           <span className="workspace-kicker">
-            <CalendarRange size={15} /> TRAINING SCHEDULE
+            <IconTile>
+              <CalendarRange size={15} />
+            </IconTile>{' '}
+            TRAINING SCHEDULE
           </span>
           <h1>开班日历</h1>
-          <p>按时间查看培训排期与实时学位，挑选适合你的班级。</p>
         </div>
         <div className="schedule-illustration">
           <ScheduleIllustration />
         </div>
         <div className="schedule-summary">
-          <CalendarDays size={25} strokeWidth={1.5} />
+          <IconTile size="large">
+            <CalendarDays size={22} strokeWidth={1.7} />
+          </IconTile>
           <strong>{request.data?.total ?? '—'}</strong>
           <span>个符合条件的班级</span>
         </div>

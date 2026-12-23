@@ -155,13 +155,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private StudentProfile toProfile(Student student) {
-        return new StudentProfile(
-                student.id,
-                student.username,
-                student.displayName,
-                student.phone,
-                student.email,
-                role(student.id));
+        return StudentProfile.from(student, role(student.id));
     }
 
     private ApiException badCredentials() {

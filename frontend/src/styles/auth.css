@@ -1,72 +1,108 @@
 .login-page {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   min-height: 100vh;
-  background: #fff;
+  background: var(--surface);
 }
 .login-aside {
-  background:
-    radial-gradient(ellipse at 80% 65%, #e0e0e0 0, transparent 60%),
-    linear-gradient(145deg, #ececec, #ececec);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 52px 9%;
+  gap: 30px;
+  padding: clamp(28px, 4vw, 56px) clamp(28px, 5vw, 80px);
   min-height: 640px;
   position: relative;
   overflow: hidden;
 }
-.login-story {
-  z-index: 1;
-}
-.login-kicker {
-  display: inline-flex;
-  gap: 7px;
+.login-brand-row {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  background: #ececec;
-  color: #676767;
+  gap: 12px;
+}
+.login-portal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: 1px solid var(--primary-border);
+  border-radius: 7px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
   font-size: 12px;
   font-weight: 600;
-  border-radius: 30px;
-  padding: 7px 12px;
-  margin-bottom: 24px;
+  white-space: nowrap;
+}
+.login-story {
+  width: 100%;
+  max-width: 590px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  margin: 0 auto;
+  text-align: center;
 }
 .login-story h1 {
-  font-size: clamp(32px, 4vw, 55px);
-  line-height: 1.43;
-  color: #404040;
-  letter-spacing: -1.9px;
+  font-size: clamp(29px, 3.1vw, 45px);
+  line-height: 1.3;
+  letter-spacing: -1.4px;
 }
-.login-story h1 span {
-  color: #676767;
+.login-artwork {
+  min-width: 0;
+  display: grid;
+  place-items: center;
 }
-.login-story p {
-  font-size: 15px;
-  color: #7a7a7a;
-  line-height: 1.9;
-  max-width: 440px;
-  margin: 20px 0;
+.login-artwork .line-illustration {
+  width: 100%;
+  max-height: min(40vh, 365px);
+  min-height: 180px;
+  color: #66717d;
 }
-.login-points {
+.login-feature-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.login-feature {
   display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-  margin-top: 33px;
-}
-.login-points div {
-  display: flex;
-  gap: 6px;
   align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: #676767;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
 }
-.login-points svg {
-  width: 17px;
+.login-feature strong {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
 }
-.login-credit {
-  font-size: 12px;
-  color: #7a7a7a;
+@media (max-width: 1100px) {
+  .login-feature {
+    flex-direction: column;
+    padding: 10px 5px;
+    gap: 6px;
+  }
+  .login-feature-list {
+    gap: 8px;
+  }
+  .login-story {
+    gap: 16px;
+  }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .login-aside {
+    gap: 18px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .login-story {
+    gap: 12px;
+  }
 }
 .login-form-wrap {
   display: flex;
@@ -88,7 +124,10 @@
 }
 .login-form h2 {
   font-size: 33px;
-  margin: -5px 0 -8px;
+  margin: 0;
+}
+.login-form > .heading-with-help {
+  margin-bottom: 8px;
 }
 .login-form > p {
   font-size: 14px;

@@ -177,13 +177,7 @@ public class StudentAccountServiceImpl implements StudentAccountService {
 
     private StudentProfile toProfile(Student student) {
         String role = students.role(student.id);
-        return new StudentProfile(
-                student.id,
-                student.username,
-                student.displayName,
-                student.phone,
-                student.email,
-                role == null ? "STUDENT" : role);
+        return StudentProfile.from(student, role == null ? "STUDENT" : role);
     }
 
     private AccountAdminView adminView(Student student) {

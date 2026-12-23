@@ -37,7 +37,6 @@ export function TeacherReviews({ classId }: { classId: number }) {
         <div className="panel-heading">
           <div>
             <h2>班级学习反馈</h2>
-            <p>查看本班已公开评价与评分统计，并回复学员建议。</p>
           </div>
         </div>
         <LoadState {...request} retry={request.refresh}>

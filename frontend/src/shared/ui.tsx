@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Cloud,
   Code2,
-  GraduationCap,
   Inbox,
   Languages,
   LoaderCircle,
@@ -20,6 +19,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Link } from 'react-router-dom'
 import { money } from './api'
 import type { Course } from './types'
+import { HeadingWithHelp, HelpTip } from './HelpTip'
+export { HelpTip, HeadingWithHelp } from './HelpTip'
 const icons: Record<string, typeof BookOpen> = {
   code: Code2,
   chart: ChartNoAxesCombined,
@@ -49,14 +50,11 @@ export function CourseIcon({
 export function Logo() {
   return (
     <div className="logo">
-      <div className="logo-mark">
-        <GraduationCap size={24} strokeWidth={2} />
-      </div>
+      <img className="logo-mark" src="/logo.svg?v=2" alt="" width={42} height={42} />
       <div>
         <strong>
           学途无忧<span>.</span>
         </strong>
-        <small>职业培训报名助手</small>
       </div>
     </div>
   )
@@ -64,17 +62,21 @@ export function Logo() {
 export function PageHeader({
   title,
   description,
+  meta,
   action,
 }: {
   title: string
-  description: string
+  description?: ReactNode
+  meta?: ReactNode
   action?: ReactNode
 }) {
   return (
     <div className="page-heading">
       <div>
-        <h1>{title}</h1>
-        <p>{description}</p>
+        <HeadingWithHelp as="h1" help={description} label={title + '说明'}>
+          {title}
+        </HeadingWithHelp>
+        {meta && <p>{meta}</p>}
       </div>
       {action}
     </div>
@@ -107,18 +109,14 @@ export function Badge({ status }: { status: string }) {
     </span>
   )
 }
-export function Empty({
-  title = '暂无数据',
-  detail = '试试更换筛选条件或稍后再来。',
-}: {
-  title?: string
-  detail?: string
-}) {
+export function Empty({ title = '暂无数据', detail }: { title?: string; detail?: string }) {
   return (
     <div className="empty">
       <Inbox size={36} strokeWidth={1.4} />
-      <strong>{title}</strong>
-      <p>{detail}</p>
+      <div className="inline-help">
+        <strong>{title}</strong>
+        {detail && <HelpTip label={title + '说明'}>{detail}</HelpTip>}
+      </div>
     </div>
   )
 }
@@ -156,11 +154,13 @@ export function LoadState({
 }
 export function Modal({
   title,
+  help,
   children,
   onClose,
   footer,
 }: {
   title: string
+  help?: ReactNode
   children: ReactNode
   onClose: () => void
   footer?: ReactNode
@@ -181,7 +181,9 @@ export function Modal({
     >
       <section className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <header>
-          <h2>{title}</h2>
+          <HeadingWithHelp help={help} label={title + '说明'}>
+            {title}
+          </HeadingWithHelp>
           <button className="icon-button" aria-label="关闭" onClick={onClose}>
             <X size={20} />
           </button>

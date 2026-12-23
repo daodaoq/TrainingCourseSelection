@@ -8,7 +8,7 @@
   margin-bottom: 19px;
 }
 .chat-panel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: var(--shadow);
@@ -116,7 +116,7 @@
   border: 1px solid var(--line);
   padding: 13px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   min-width: 0;
 }
@@ -295,7 +295,7 @@
   margin-top: 9px;
   border: 1px solid #ececec;
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   width: 100%;
   font-size: 12px;
   overflow: hidden;
@@ -347,7 +347,7 @@
 .chat-compose {
   padding: 12px 23px 11px;
   border-top: 1px solid #ececec;
-  background: white;
+  background: var(--surface);
   flex: none;
 }
 .composer {

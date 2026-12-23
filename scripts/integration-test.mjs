@@ -225,8 +225,8 @@ try {
   await first.get("/courses/page?page=0&size=101", 400);
   const workspace = await first.get("/assistant/workspace");
   check(
-    workspace.status.toolCount === 50 && Array.isArray(workspace.conversations),
-    "assistant workspace aggregate and 50 registered tools",
+    workspace.status.toolCount === 51 && Array.isArray(workspace.conversations),
+    "assistant workspace aggregate and 51 registered tools",
   );
 
   const campaign = await admin.post("/admin/marketing/campaigns", {

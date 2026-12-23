@@ -9,6 +9,8 @@ import cn.xuetu.assistant.tool.BusinessTools;
 import cn.xuetu.assistant.tool.EvaluationTools;
 import cn.xuetu.assistant.tool.ExtendedTools;
 import cn.xuetu.assistant.tool.OperationsToolFactory;
+import cn.xuetu.assistant.tool.StudentResourceTools;
+import cn.xuetu.auth.service.AuthService;
 import cn.xuetu.catalog.dto.ClassView;
 import cn.xuetu.catalog.entity.Course;
 import cn.xuetu.catalog.service.CatalogService;
@@ -18,6 +20,7 @@ import cn.xuetu.evaluation.service.ReviewService;
 import cn.xuetu.knowledge.dto.KnowledgeHit;
 import cn.xuetu.knowledge.service.KnowledgeService;
 import cn.xuetu.learning.service.LearningService;
+import cn.xuetu.resource.service.CourseResourceService;
 import cn.xuetu.support.service.NotificationService;
 import cn.xuetu.support.service.SupportService;
 import cn.xuetu.teaching.service.TeachingService;
@@ -56,6 +59,9 @@ public class AssistantServiceImpl implements AssistantService {
     private final NotificationService notices;
     private final OperationsToolFactory operationsFactory;
     private final ReviewService reviews;
+    private final AuthService auth;
+    private final StaffAssistantService staff;
+    private final CourseResourceService resources;
 
     public AssistantServiceImpl(
             ChatClient.Builder builder,
@@ -70,7 +76,10 @@ public class AssistantServiceImpl implements AssistantService {
             SupportService support,
             NotificationService notices,
             OperationsToolFactory operationsFactory,
-            ReviewService reviews) {
+            ReviewService reviews,
+            AuthService auth,
+            StaffAssistantService staff,
+            CourseResourceService resources) {
         this.chat = builder.build();
         this.modelEnabled = !key.isBlank() && !key.equals("local-demo");
         this.catalog = catalog;
@@ -84,20 +93,34 @@ public class AssistantServiceImpl implements AssistantService {
         this.notices = notices;
         this.operationsFactory = operationsFactory;
         this.reviews = reviews;
+        this.auth = auth;
+        this.staff = staff;
+        this.resources = resources;
     }
 
     @Override
-    public AssistantStatus status() {
-        return new AssistantStatus(modelEnabled, "DeepSeek", true, 50);
+    public AssistantStatus status(long account) {
+        String role = auth.role(account);
+        int count =
+                switch (role) {
+                    case "ADMIN" -> StaffAssistantService.ADMIN_TOOLS;
+                    case "TEACHER" -> StaffAssistantService.TEACHER_TOOLS;
+                    default -> 51;
+                };
+        return new AssistantStatus(modelEnabled, "DeepSeek", true, count);
     }
 
     @Override
     public AssistantReply ask(long student, String question, List<ChatTurn> history) {
+        if (!"STUDENT".equals(auth.role(student))) {
+            return staff.ask(student, question, history);
+        }
         var tools = new BusinessTools(student, catalog, orders, learning, knowledge, registry);
         var extended =
                 new ExtendedTools(
                         student, tools, registry, catalog, waitlist, teaching, support, notices);
         var operations = operationsFactory.create(student, tools);
+        var resourceTools = new StudentResourceTools(student, tools, resources);
         var evaluations = new EvaluationTools(student, tools, catalog, reviews, registry);
         String retrieval = "";
         try {
@@ -152,7 +175,7 @@ public class AssistantServiceImpl implements AssistantService {
                                 .system(system)
                                 .messages(messages)
                                 .user(question)
-                                .tools(tools, extended, operations, evaluations)
+                                .tools(tools, extended, operations, evaluations, resourceTools)
                                 .call()
                                 .content();
                 if (answer == null || answer.isBlank()) {
@@ -165,6 +188,30 @@ public class AssistantServiceImpl implements AssistantService {
                     return reply("已为你生成操作卡，请核对并确认。", "local", tools);
                 }
             }
+        }
+        if (contains(question, "课程资源", "教学资料", "课件")) {
+            Object found = resourceTools.myCourseResources(0, "");
+            StringBuilder output = new StringBuilder("以下是你已报名课程的可用资源：\n");
+            if (found instanceof List<?> rows) {
+                for (Object item : rows) {
+                    if (item instanceof cn.xuetu.resource.dto.ResourceView resource) {
+                        output.append("- **")
+                                .append(resource.title())
+                                .append("** · ")
+                                .append(resource.courseTitle())
+                                .append(" · ")
+                                .append(resource.className())
+                                .append("\n");
+                    }
+                }
+                if (rows.isEmpty()) {
+                    output.append("暂无已发布的课程资源。\n");
+                }
+            } else {
+                output.append(found);
+            }
+            output.append("\n请前往课程资源页面下载或预览。");
+            return reply(output.toString(), "local", tools);
         }
         String expanded =
                 question.contains("评价") || question.contains("口碑")

@@ -17,7 +17,7 @@ export function AdminWaitlist() {
     <>
       <PageHeader
         title="候补队列管理"
-        description="监控排队顺序、学位领取和过期状态，确保招生容量公平分配。"
+        description="待支付订单 48 小时过期，候补领取资格 24 小时过期，系统自动推进队列。"
         action={
           <button className="button secondary" onClick={r.refresh}>
             刷新队列
@@ -65,9 +65,6 @@ export function AdminWaitlist() {
           ))}
         </Table>
       </LoadState>
-      <div className="notice">
-        待支付订单 48 小时过期，候补领取资格 24 小时过期。系统定时扫描并自动推进队列。
-      </div>
     </>
   )
 }

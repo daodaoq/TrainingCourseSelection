@@ -12,7 +12,7 @@ export function AdminOrders() {
   const rows = r.data?.items || []
   return (
     <>
-      <PageHeader title="报名订单" description="查询所有学员报名状态、模拟缴费金额及业务事件。" />
+      <PageHeader title="报名订单" />
       <Filter
         value={r.keyword}
         onChange={r.setKeyword}

@@ -14,8 +14,8 @@ spring:
       read-timeout: 60s
   servlet:
     multipart:
-      max-file-size: 8MB
-      max-request-size: 9MB
+      max-file-size: 32MB
+      max-request-size: 34MB
   task:
     scheduling:
       pool:
@@ -69,6 +69,8 @@ spring:
         - classpath:db/knowledge/import-schema.sql
         - classpath:db/instructor/schema.sql
         - classpath:db/evaluation/schema.sql
+        - classpath:db/resource/schema.sql
+        - classpath:db/attachment/schema.sql
       data-locations:
         - classpath:db/auth/data.sql
         - classpath:db/auth/account-data.sql

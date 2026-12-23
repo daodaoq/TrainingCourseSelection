@@ -2,6 +2,8 @@ package cn.xuetu.assistant.service.impl;
 
 import cn.xuetu.assistant.dto.ActionCard;
 import cn.xuetu.assistant.service.ActionRegistry;
+import cn.xuetu.assistant.service.StaffActionRegistry;
+import cn.xuetu.auth.service.AuthService;
 import cn.xuetu.catalog.service.CatalogService;
 import cn.xuetu.common.contract.CouponPolicy;
 import cn.xuetu.common.exception.ApiException;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -41,6 +44,8 @@ public class ActionRegistryImpl implements ActionRegistry {
     private final MarketingService marketing;
     private final InvoiceService invoices;
     private final ReviewService reviews;
+    private final AuthService auth;
+    private final StaffActionRegistry staff;
 
     public ActionRegistryImpl(
             EnrollmentService orders,
@@ -54,7 +59,9 @@ public class ActionRegistryImpl implements ActionRegistry {
             CouponPolicy coupons,
             MarketingService marketing,
             InvoiceService invoices,
-            ReviewService reviews) {
+            ReviewService reviews,
+            AuthService auth,
+            StaffActionRegistry staff) {
         this.orders = orders;
         this.learning = learning;
         this.catalog = catalog;
@@ -67,10 +74,13 @@ public class ActionRegistryImpl implements ActionRegistry {
         this.marketing = marketing;
         this.invoices = invoices;
         this.reviews = reviews;
+        this.auth = auth;
+        this.staff = staff;
     }
 
     @Override
     public ActionCard prepare(long student, String type, long id, long target) {
+        requireStudent(student);
         String label, description;
         switch (type) {
             case "ENROLL" -> {
@@ -224,6 +234,10 @@ public class ActionRegistryImpl implements ActionRegistry {
 
     @Override
     public Object confirm(long student, String token) {
+        String role = auth.role(student);
+        if (!"STUDENT".equals(role)) {
+            return staff.confirm(student, role, token);
+        }
         String value = redis.opsForValue().getAndDelete(key(student, token));
         if (value == null) {
             throw ApiException.conflict("操作卡已失效，请重新向助手发起请求");
@@ -276,6 +290,7 @@ public class ActionRegistryImpl implements ActionRegistry {
 
     @Override
     public ActionCard prepareTicket(long student, String title, String category, String content) {
+        requireStudent(student);
         if (title == null
                 || title.isBlank()
                 || title.length() > 160
@@ -298,6 +313,7 @@ public class ActionRegistryImpl implements ActionRegistry {
 
     @Override
     public ActionCard prepareAssignment(long student, long id, String content) {
+        requireStudent(student);
         var a =
                 teaching.tracks(student).stream()
                         .flatMap(t -> t.assignments().stream())
@@ -331,6 +347,7 @@ public class ActionRegistryImpl implements ActionRegistry {
             int serviceRating,
             String comment,
             boolean anonymous) {
+        requireStudent(student);
         var eligibility = reviews.eligibility(student, courseId);
         if (!eligibility.eligible()) {
             throw ApiException.conflict(eligibility.reason());
@@ -384,6 +401,7 @@ public class ActionRegistryImpl implements ActionRegistry {
             String titleType,
             String taxNo,
             String email) {
+        requireStudent(student);
         var order = orders.detail(student, orderId);
         if (!"PAID".equals(order.status())) {
             throw ApiException.conflict("仅已缴费订单可申请发票");
@@ -436,6 +454,12 @@ public class ActionRegistryImpl implements ActionRegistry {
 
     private static String decode(String text) {
         return new String(Base64.getDecoder().decode(text), StandardCharsets.UTF_8);
+    }
+
+    private void requireStudent(long account) {
+        if (!"STUDENT".equals(auth.role(account))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "该操作仅学员可使用");
+        }
     }
 
     private String key(long student, String token) {

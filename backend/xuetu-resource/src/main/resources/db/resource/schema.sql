@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS course_resource (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  course_id BIGINT NOT NULL,
+  class_id BIGINT NULL,
+  lesson_id BIGINT NULL,
+  uploaded_by BIGINT NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  description VARCHAR(1000) NOT NULL DEFAULT '',
+  category VARCHAR(30) NOT NULL,
+  original_name VARCHAR(180) NOT NULL,
+  media_type VARCHAR(80) NOT NULL,
+  object_key VARCHAR(240) NOT NULL UNIQUE,
+  size_bytes BIGINT NOT NULL,
+  sha256 CHAR(64) NOT NULL,
+  state VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  published_at DATETIME NULL,
+  FOREIGN KEY(course_id) REFERENCES course(id),
+  FOREIGN KEY(class_id) REFERENCES training_class(id),
+  FOREIGN KEY(lesson_id) REFERENCES teaching_lesson(id),
+  FOREIGN KEY(uploaded_by) REFERENCES student(id),
+  INDEX idx_resource_course(course_id,state,id),
+  INDEX idx_resource_class(class_id,state,id),
+  INDEX idx_resource_state(state,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS course_resource_access (
+  resource_id BIGINT NOT NULL,
+  student_id BIGINT NOT NULL,
+  first_access_at DATETIME NOT NULL,
+  last_access_at DATETIME NOT NULL,
+  access_count BIGINT NOT NULL DEFAULT 1,
+  PRIMARY KEY(resource_id,student_id),
+  FOREIGN KEY(resource_id) REFERENCES course_resource(id) ON DELETE CASCADE,
+  FOREIGN KEY(student_id) REFERENCES student(id),
+  INDEX idx_resource_access_student(student_id,last_access_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

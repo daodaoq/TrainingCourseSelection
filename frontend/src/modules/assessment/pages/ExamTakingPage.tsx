@@ -1,10 +1,11 @@
-import { ArrowLeft, Award, CheckCircle2, Clock3 } from 'lucide-react'
+import { ArrowLeft, Award, Clock3 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dateTime, message } from '../../../shared/api'
 import { LoadState, Modal, PageHeader, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
 import { assessmentApi } from '../api'
+import { AnswerReviewCard } from '../components/AnswerReviewCard'
 import type { AttemptView } from '../types'
 
 export function ExamTakingPage() {
@@ -102,7 +103,8 @@ export function ExamTakingPage() {
           <>
             <PageHeader
               title={view.title}
-              description={
+              description="答卷暂存在当前浏览器，提交后自动判分。"
+              meta={
                 '第 ' +
                 view.attempt.attemptNo +
                 ' 次尝试 · 满分 ' +
@@ -173,7 +175,6 @@ export function ExamTakingPage() {
                   ))}
                 </div>
                 <div className="exam-submit panel">
-                  <span className="muted">答卷暂存在当前浏览器，提交后自动判分。</span>
                   <button
                     className="button primary"
                     disabled={busy}
@@ -209,40 +210,11 @@ export function ExamTakingPage() {
                 <div className="section-heading">
                   <div>
                     <h2>答题解析</h2>
-                    <p>针对每道题查看正确答案和知识点。</p>
                   </div>
                 </div>
                 <div className="question-list">
-                  {view.results.map((a, i) => (
-                    <section className="panel question-card" key={a.itemId}>
-                      <div className="question-title">
-                        <span className="chapter-number">{i + 1}</span>
-                        <span className={'badge ' + (a.correct ? 'completed' : 'pending')}>
-                          {a.correct ? '正确' : '错误'} · {a.awardedPoints}/{a.points} 分
-                        </span>
-                      </div>
-                      <h3>{a.prompt}</h3>
-                      <div className="answer-options">
-                        {a.options.map((o) => (
-                          <div
-                            key={o.key}
-                            className={
-                              'answer-option ' +
-                              (a.correctAnswers.includes(o.key)
-                                ? 'correct-answer'
-                                : a.selected.includes(o.key)
-                                  ? 'wrong-answer'
-                                  : '')
-                            }
-                          >
-                            <strong>{o.key}</strong>
-                            <span>{o.text}</span>
-                            {a.correctAnswers.includes(o.key) && <CheckCircle2 size={17} />}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="notice">{a.explanation}</div>
-                    </section>
+                  {view.results.map((result, i) => (
+                    <AnswerReviewCard key={result.itemId} result={result} number={i + 1} />
                   ))}
                 </div>
               </>

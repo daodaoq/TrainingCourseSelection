@@ -57,7 +57,11 @@ export function ClassAssignment({
     }
   }
   return (
-    <Modal title={teacher.displayName + ' · 授课班级'} onClose={onClose}>
+    <Modal
+      title={teacher.displayName + ' · 授课班级'}
+      help="系统会校验讲师已有课时，防止跨班授课时间冲突。"
+      onClose={onClose}
+    >
       <div className="instructor-assigned-list">
         {teacher.classes.length ? (
           teacher.classes.map((c) => (
@@ -112,7 +116,6 @@ export function ClassAssignment({
             >
               <Plus size={16} /> 分配班级
             </button>
-            <p className="muted">系统会校验讲师已有课时，防止跨班授课时间冲突。</p>
           </div>
         </LoadState>
       )}

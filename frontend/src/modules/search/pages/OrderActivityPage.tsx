@@ -1,4 +1,4 @@
-import { Activity, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
 import { api, dateTime, query } from '../../../shared/api'
@@ -33,18 +33,10 @@ export function OrderActivityPage({ admin = false }: { admin?: boolean }) {
     <div>
       <PageHeader
         title={admin ? '订单轨迹检索' : '报名动态'}
-        description="按订单编号、操作内容和事件类型检索报名业务的历史轨迹。"
+        description="订单事件异步同步至 Elasticsearch；索引暂不可用时使用 MySQL 查询。"
+        action={<span className="tag">{r.data?.engine || '检索服务'}</span>}
       />
-      <section className="panel storage-intro">
-        <div className="storage-intro-icon">
-          <Activity size={34} strokeWidth={1.3} />
-        </div>
-        <div className="grow">
-          <h2>业务历史查询</h2>
-          <p>订单创建、缴费、转班、取消和退款均形成独立事件，并异步更新全文索引。</p>
-        </div>
-        <span className="tag">{r.data?.engine || '检索服务'}</span>
-      </section>
+
       <div className="filter-panel inline-filter">
         <div className="search-input">
           <Search size={18} />

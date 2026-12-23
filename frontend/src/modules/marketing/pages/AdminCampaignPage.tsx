@@ -65,7 +65,7 @@ export function AdminCampaignPage() {
     <>
       <PageHeader
         title="优惠活动管理"
-        description="配置满减券、折扣券、适用课程、有效期和领取库存。"
+
         action={
           <button className="button primary" onClick={() => edit()}>
             <Plus size={17} /> 新增活动

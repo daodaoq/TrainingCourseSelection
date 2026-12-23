@@ -55,9 +55,7 @@ export function LearningPage() {
     <div className="records-page">
       <header className="records-heading">
         <div>
-          <span className="workspace-kicker">MY LEARNING JOURNEY</span>
           <h1>学习档案</h1>
-          <p>每一段培训经历，都值得被记录。</p>
         </div>
         <GrowthIllustration className="record-heading-art" />
       </header>
@@ -66,7 +64,7 @@ export function LearningPage() {
           <section className="record-spotlight">
             <div className="record-spotlight-copy">
               <span className="record-spotlight-kicker">
-                <BookOpen size={17} /> {current?.status === 'ACTIVE' ? '继续学习' : '学习成长'}
+                <BookOpen size={17} /> {current?.status === 'ACTIVE' ? '继续学习' : '学习档案'}
               </span>
               {current ? (
                 <>
@@ -87,8 +85,8 @@ export function LearningPage() {
                 </>
               ) : (
                 <>
-                  <h2>开启你的学习之旅</h2>
-                  <p>缴费成功后即可在这里记录课程学习经历。</p>
+                  <h2>暂无学习档案</h2>
+
                   <Link className="button primary" to="/courses">
                     浏览课程 <ArrowRight size={17} />
                   </Link>
@@ -146,7 +144,6 @@ export function LearningPage() {
         <div className="record-list-heading">
           <div>
             <h2>学习记录</h2>
-            <p>查看各培训班级的学习进度与历史。</p>
           </div>
           <div className="record-filters">
             {[
@@ -224,13 +221,14 @@ export function LearningPage() {
           </div>
         ) : (
           <div className="panel">
-            <Empty title="暂无相关学习记录" detail="完成报名缴费后，学习档案会自动出现在这里。" />
+            <Empty title="暂无相关学习记录" />
           </div>
         )}
       </LoadState>
       {chosen && (
         <Modal
           title="更新学习进度"
+          help="学习进度达到 100% 后自动标记为已完成。"
           onClose={() => setChosen(undefined)}
           footer={
             <>
@@ -261,7 +259,6 @@ export function LearningPage() {
             value={progress}
             onChange={(e) => setProgress(Number(e.target.value))}
           />
-          <div className="notice">达到 100% 后将自动标记为已完成。</div>
         </Modal>
       )}
     </div>

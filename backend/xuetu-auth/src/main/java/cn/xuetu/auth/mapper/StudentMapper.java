@@ -8,9 +8,13 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface StudentMapper extends BaseMapper<Student> {
+    @Update("UPDATE student SET avatar_version=#{version} WHERE id=#{id}")
+    void updateAvatarVersion(@Param("id") long id, @Param("version") String version);
+
     @Select("SELECT id FROM student WHERE id=#{id} FOR UPDATE")
     Long lock(@Param("id") long id);
 

@@ -50,7 +50,7 @@ export function RegisterPage() {
             <GraduationCap size={30} />
           </div>
           <h1>开启你的职业学习之旅</h1>
-          <p>创建学员账号，即可探索培训课程和智能服务。</p>
+
           <div className="form-two">
             <label className="field-label">
               登录账号

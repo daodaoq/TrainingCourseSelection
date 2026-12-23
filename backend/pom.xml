@@ -34,6 +34,8 @@
         <module>xuetu-marketing</module>
         <module>xuetu-finance</module>
         <module>xuetu-instructor</module>
+        <module>xuetu-resource</module>
+        <module>xuetu-attachment</module>
         <module>xuetu-evaluation</module>
         <module>xuetu-assistant</module>
         <module>xuetu-admin</module>
@@ -42,6 +44,16 @@
     </modules>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-resource</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-attachment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>cn.xuetu</groupId>
                 <artifactId>xuetu-storage</artifactId>

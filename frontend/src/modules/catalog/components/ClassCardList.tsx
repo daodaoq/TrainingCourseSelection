@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api, date, message, money, post, query } from '../../../shared/api'
 import type { Order, TrainingClass } from '../../../shared/types'
 import { Badge, CourseIcon, Empty, Modal, useToast } from '../../../shared/ui'
+import { IconTile } from '../../../shared/IconTile'
 import { marketingApi } from '../../marketing/api'
 import type { Coupon, PriceQuote } from '../../marketing/types'
 
@@ -102,7 +103,7 @@ export function ClassCardList({
         {classes.map((c) => (
           <div className={variant === 'schedule' ? 'schedule-row' : 'class-row'} key={c.id}>
             {variant === 'schedule' && (
-              <time className="schedule-date-marker" dateTime={c.startDate}>
+              <time className="schedule-date-marker date-tile" dateTime={c.startDate}>
                 <strong>{date(c.startDate).slice(8, 10)}</strong>
                 <small>{date(c.startDate).slice(5, 7)} 月</small>
                 <span>{date(c.startDate).slice(0, 4)}</span>
@@ -121,25 +122,35 @@ export function ClassCardList({
               </div>
               <div className="class-meta">
                 <span>
-                  <CalendarDays size={17} />
+                  <IconTile>
+                    <CalendarDays size={14} />
+                  </IconTile>
                   {date(c.startDate)} — {date(c.endDate)}
                 </span>
                 <span>
-                  <Clock3 size={17} />
+                  <IconTile>
+                    <Clock3 size={14} />
+                  </IconTile>
                   {c.schedule}
                 </span>
                 <span>
-                  <UserRound size={17} />
+                  <IconTile>
+                    <UserRound size={14} />
+                  </IconTile>
                   {c.instructor} · {c.format}
                 </span>
                 <span>
-                  <MapPin size={17} />
+                  <IconTile>
+                    <MapPin size={14} />
+                  </IconTile>
                   {c.location}
                 </span>
               </div>
               <div className="seat-info">
                 <div className="seat-label">
-                  <Users size={17} />
+                  <IconTile tone="green">
+                    <Users size={14} />
+                  </IconTile>
                   <strong>剩余 {c.remaining} 席</strong>
                   <span>/ {c.capacity}</span>
                 </div>

@@ -1,10 +1,12 @@
-import { BookOpen, ClipboardCheck, Pencil, Plus, Users } from 'lucide-react'
+import { BookOpen, ClipboardCheck, Paperclip, Pencil, Plus, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { dateTime, message, post, put } from '../../../shared/api'
 import type { AdminPlan, Assignment, Lesson, Submission } from '../../../shared/extendedTypes'
 import type { TrainingClass } from '../../../shared/types'
 import { Badge, LoadState, Modal, useToast } from '../../../shared/ui'
 import { AdminTable as Table } from '../../../shared/AdminTable'
+import { MaterialEditor } from '../../attachment/components/MaterialEditor'
+import { SubmissionAttachments } from '../../attachment/components/SubmissionAttachments'
 type LessonForm = Omit<Lesson, 'id'>
 type AssignmentForm = Omit<Assignment, 'id' | 'createdAt'>
 interface PlanRequest {
@@ -36,6 +38,10 @@ export function TeachingPlanEditor({
     [score, setScore] = useState(0),
     [feedback, setFeedback] = useState(''),
     [busy, setBusy] = useState(false)
+  const [material, setMaterial] = useState<Assignment>()
+  const attachmentBase = resourcePath.startsWith('/teacher')
+    ? '/teacher/attachments'
+    : '/admin/attachments'
   const p = plan.data
   function editLesson(l?: Lesson) {
     if (!selectedClass) return
@@ -227,9 +233,14 @@ export function TeachingPlanEditor({
                 <td>{a.maxScore}</td>
                 <td>{p.submissions.filter((s) => s.submission.assignmentId === a.id).length}</td>
                 <td>
-                  <button className="button secondary" onClick={() => editAssignment(a)}>
-                    <Pencil size={14} /> 编辑
-                  </button>
+                  <div className="button-group">
+                    <button className="button secondary" onClick={() => editAssignment(a)}>
+                      <Pencil size={14} /> 编辑
+                    </button>
+                    <button className="button secondary" onClick={() => setMaterial(a)}>
+                      <Paperclip size={14} /> 任务附件
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -401,6 +412,14 @@ export function TeachingPlanEditor({
           </form>
         </Modal>
       )}
+      {material && (
+        <MaterialEditor
+          base={attachmentBase}
+          id={material.id}
+          title={material.title}
+          onClose={() => setMaterial(undefined)}
+        />
+      )}
       {grade && (
         <Modal
           title="作业批改"
@@ -417,6 +436,7 @@ export function TeachingPlanEditor({
           }
         >
           <div className="doc-body">{grade.content}</div>
+          <SubmissionAttachments base={attachmentBase} id={grade.id} />
           <form id="grade-form" className="admin-form" onSubmit={saveGrade}>
             <label>
               得分（满分 {p?.assignments.find((a) => a.id === grade.assignmentId)?.maxScore}）

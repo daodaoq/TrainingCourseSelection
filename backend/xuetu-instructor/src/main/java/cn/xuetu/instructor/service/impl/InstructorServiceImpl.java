@@ -171,6 +171,22 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public InstructorView assignUnassigned(long instructorId, long classId) {
+        if (classes.lock(classId) == null) {
+            throw ApiException.missing("班级不存在");
+        }
+        var existing = links.lock(classId);
+        if (existing != null && existing.instructorId != null) {
+            throw ApiException.conflict("班级已有讲师，请通过管理页面调整");
+        }
+        if ("ENDED".equals(catalog.classView(classId).status())) {
+            throw ApiException.conflict("班级已结课");
+        }
+        return assign(instructorId, classId);
+    }
+
+    @Override
     @Transactional
     public void unassign(long classId) {
         var training = classes.lock(classId);

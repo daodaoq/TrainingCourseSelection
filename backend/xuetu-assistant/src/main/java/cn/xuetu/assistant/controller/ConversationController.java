@@ -20,7 +20,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/assistant/conversations")
+@RequestMapping({
+    "/api/assistant/conversations",
+    "/api/admin/assistant/conversations",
+    "/api/teacher/assistant/conversations"
+})
 public class ConversationController {
     private final ConversationService conversations;
 

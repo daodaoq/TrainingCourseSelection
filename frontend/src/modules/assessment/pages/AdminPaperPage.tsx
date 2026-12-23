@@ -101,7 +101,7 @@ export function AdminPaperPage() {
     <>
       <PageHeader
         title="试卷与考试管理"
-        description="从题库组卷、配置考试时间、发布必考测验并查看自动判分结果。"
+
         action={
           <button className="button primary" onClick={() => edit()}>
             <Plus size={17} /> 创建试卷

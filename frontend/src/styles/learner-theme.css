@@ -1,170 +1,262 @@
-/* Monochrome preview: white surfaces, neutral grays and black accents. */
+/* 职业蓝：中性阅读背景、深墨色文字，蓝色集中用于操作和选中状态。 */
 :root {
-  --primary: #202020;
-  --primary-dark: #111111;
-  --primary-soft: #f0f0f0;
-  --muted: #707070;
-  --text: #202020;
-  --line: #e4e4e4;
-  --paper: #f7f7f7;
-  --surface: #ffffff;
-  --ink-deep: #212121;
-  --shadow: 0 5px 18px rgba(63, 63, 63, 0.045);
+  --paper: #f7f7f4;
+  --surface: #fffefa;
+  --surface-muted: #f2f2ef;
+  --text: #202c3c;
+  --ink-deep: #192537;
+  --muted: #68717d;
+  --line: #e1e3e3;
+  --primary: #285ac7;
+  --primary-dark: #2049a4;
+  --primary-soft: #eaf0fc;
+  --primary-border: #c5d5f4;
+  --success: #237351;
+  --success-soft: #edf6ef;
+  --warning: #935813;
+  --warning-soft: #fff4e1;
+  --danger: #b03a3a;
+  --danger-soft: #fdf0ef;
+  --shadow: 0 5px 18px rgb(32 44 60 / 4%);
   color: var(--text);
   background: var(--paper);
 }
+
+/* 页面与内容面 */
 body,
 .student-shell,
 .teacher-shell {
   background: var(--paper);
+  color: var(--text);
 }
-.student-header {
-  background: #ffffff;
+.student-header,
+.teacher-topbar,
+.topbar,
+.sidebar {
+  background: var(--surface);
   border-color: var(--line);
 }
 .student-content {
   max-width: 1370px;
   padding-top: 35px;
 }
+.panel,
+.stat-card,
+.course-card,
+.class-card,
+.order-card,
+.catalog-card,
+.catalog-filter,
+.course-booking-card,
+.detail-content-block,
+.home-spotlight,
+.chat-panel,
+.conversation-sidebar,
+.modal {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.home-feature,
+.record-spotlight,
+.coupon-hero {
+  background: linear-gradient(115deg, var(--surface), var(--surface-muted));
+  border-color: var(--line);
+}
+.home-feature h2,
+.course-detail-banner h1,
+.catalog-banner h1,
+.schedule-heading h1,
+.record-spotlight h2,
+.login-story h1,
+.home-progress-ring strong,
+.record-spotlight-ring strong {
+  color: var(--ink-deep);
+}
+.home-progress-ring > div,
+.record-spotlight-ring > div {
+  background: var(--surface);
+}
+.login-aside {
+  background: radial-gradient(ellipse at 50% 42%, var(--surface), var(--surface-muted) 78%);
+  border-right: 1px solid var(--line);
+}
+.logo strong {
+  color: var(--ink-deep);
+}
+
+/* 行动色：主要操作按钮、链接、焦点。 */
+.primary,
+.send-button {
+  background: var(--primary);
+  color: #fff;
+}
 .primary {
-  box-shadow: 0 3px 8px #55555530;
+  box-shadow: 0 3px 8px rgb(40 90 199 / 15%);
 }
-.secondary {
-  border-color: #dcdcdc;
-  color: #565656;
+.primary:hover:not(:disabled),
+.send-button:hover:not(:disabled) {
+  background: var(--primary-dark);
 }
-.secondary:hover:not(:disabled) {
-  background: #f3f3f3;
-  border-color: #c5c5c5;
+.secondary,
+.home-ai-button {
+  background: var(--surface);
+  color: var(--text);
+  border-color: #d5d9dd;
+}
+.secondary:hover:not(:disabled),
+.home-ai-button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary-dark);
+}
+.top-ai,
+.student-float-ai {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+.student-float-ai {
+  box-shadow: 0 6px 20px rgb(32 44 60 / 12%);
+}
+.top-ai:hover,
+.student-float-ai:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
 }
 input,
 select,
 textarea,
 .search-input {
-  border-color: #dedede;
+  border-color: #d9dcdf;
+  background: var(--surface);
 }
 input:focus,
 select:focus,
 textarea:focus,
-.search-input:focus-within {
-  border-color: #a9a9a9;
-  box-shadow: 0 0 0 3px #e9e9e9;
+.search-input:focus-within,
+.input-icon:focus-within,
+.composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
-.logo-mark {
-  background: var(--primary);
-  box-shadow: 0 4px 10px #57575726;
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+progress {
+  accent-color: var(--primary);
 }
-.logo strong {
-  color: #373737;
+button:focus-visible,
+a:focus-visible {
+  outline-color: var(--primary);
 }
-.logo small {
-  color: #838383;
+.text-link,
+.back-link:hover,
+.course-section-nav a:hover {
+  color: var(--primary);
 }
-.avatar {
-  background: #e7e7e7;
-  color: #656565;
+.text-link:hover {
+  color: var(--primary-dark);
 }
-.top-ai {
-  background: #efefef;
-  color: #656565;
-  border-color: #e1e1e1;
+.course-card:hover,
+.catalog-card:hover {
+  border-color: var(--primary-border);
 }
-.student-float-ai {
-  background: #222222;
-  box-shadow: 0 8px 25px #55555536;
+.catalog-card:hover .catalog-arrow,
+.course-card:hover .round-arrow {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
-.student-float-ai:hover {
-  background: #111111;
+.course-booking-price,
+.course-card-bottom strong,
+.catalog-card-footer strong,
+.class-price strong,
+.receipt-card .order-amount strong {
+  color: var(--ink-deep);
 }
+
+/* 导航、筛选和当前选项统一使用浅蓝，避免整块高饱和色。 */
 .nav-item.selected,
+.pill.selected,
+.catalog-category-list button.selected,
+.record-filters button.selected,
+.more-nav-button.active,
+.more-menu a.active,
+.teacher-nav a.active,
+.service-tab.selected,
+.teaching-track-tab.selected,
+.classroom-sidebar .teaching-track-tab.selected,
+.conversation-item.selected,
+.ticket-list-item.selected,
+.transfer-option.selected,
+.answer-option.selected,
+.paper-question-option.selected {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: var(--primary-border);
+}
+.nav-item.selected:before,
+.catalog-category-list button.selected .catalog-category-dot {
+  background: var(--primary);
+}
+.teacher-section-tabs button.selected {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
 .admin-role {
-  background: #ececec;
-  color: #353535;
-  border-color: #e0e0e0;
-}
-.nav-item.selected:before {
-  background: #808080;
-}
-.blue {
-  background: #ebebeb;
-  color: #6c6c6c;
-}
-.green {
-  background: #eaeaea;
-  color: #6d6d6d;
-}
-.purple {
-  background: #e8e8e8;
-  color: #7b7b7b;
-}
-.orange {
-  background: #e9e9e9;
-  color: #808080;
-}
-.pink {
-  background: #e8e8e8;
-  color: #7b7b7b;
-}
-.teal {
-  background: #e9e9e9;
-  color: #6d6d6d;
-}
-.yellow {
-  background: #eeeeee;
-  color: #8b8b8b;
-}
-.panel,
-.stat-card,
-.course-card,
-.class-card,
-.order-card {
+  background: var(--surface-muted);
+  color: var(--muted);
   border-color: var(--line);
-  box-shadow: var(--shadow);
-}
-.pill.selected {
-  background: #ebebeb;
-  border-color: #dddddd;
-  color: #5d5d5d;
 }
 .progress-track > div {
-  background: #444444;
+  background: var(--primary);
 }
-.badge.open,
-.badge.paid,
-.badge.completed {
-  background: #ebebeb;
-  color: #666666;
+.chat-logo,
+.message-avatar.assistant {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
-.badge.pending {
-  background: #ebebeb;
-  color: #7f7f7f;
+
+/* 课程装饰保持灰色系，颜色不与报名按钮竞争。 */
+.blue,
+.green,
+.purple,
+.orange,
+.pink,
+.teal,
+.yellow {
+  background: #ebedee;
+  color: #66717e;
 }
-.badge.started,
-.badge.active {
-  background: #ebebeb;
-  color: #202020;
+.catalog-card-cover.blue,
+.catalog-card-cover.green,
+.catalog-card-cover.teal,
+.course-detail-banner.blue,
+.course-detail-banner.green,
+.course-detail-banner.teal {
+  background: #edf0f1;
+  color: #596572;
 }
-.login-aside,
-.admin-login .login-aside {
-  background: radial-gradient(ellipse at 83% 80%, #f0f0f0 0%, transparent 49%), #fbfbfb;
-  border-right: 1px solid var(--line);
+.catalog-card-cover.purple,
+.catalog-card-cover.orange,
+.catalog-card-cover.pink,
+.course-detail-banner.purple,
+.course-detail-banner.orange,
+.course-detail-banner.pink {
+  background: #f0efeb;
+  color: #65676b;
 }
-.login-story h1 {
-  color: #202020;
+.line-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #52606d;
+  pointer-events: none;
+  overflow: visible;
 }
-.login-story h1 span,
-.admin-login .login-story h1 span {
-  color: #474747;
-}
-.login-kicker,
-.admin-login .login-kicker {
-  color: #6c6c6c;
-  background: #e3e3e3;
-}
-.demo-tip {
-  background: #f3f3f3;
-  border-color: #e5e5e5;
-  color: #707070;
+.catalog-cover-art .line-illustration,
+.course-detail-art .line-illustration {
+  color: #52606d;
 }
 .workspace-kicker {
   display: inline-flex;
@@ -173,16 +265,241 @@ textarea:focus,
   font-size: 11px;
   letter-spacing: 1.6px;
   font-weight: 700;
-  color: #818181;
+  color: var(--muted);
 }
-.line-illustration {
-  display: block;
+
+/* 状态颜色传达业务含义，小面积使用。 */
+.badge.open,
+.badge.paid,
+.badge.completed,
+.badge.graded,
+.badge.fulfilled,
+.badge.offered {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: transparent;
+}
+.badge.pending,
+.badge.waiting,
+.badge.submitted {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border: 1px solid #efdebd;
+}
+.badge.active,
+.badge.started {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: transparent;
+}
+.badge.full,
+.badge.ended,
+.badge.closed,
+.badge.cancelled,
+.badge.expired,
+.badge.refunded {
+  background: #eff0f0;
+  color: #697380;
+  border-color: transparent;
+}
+.text-success,
+.notice.success {
+  color: var(--success) !important;
+}
+.notice.success {
+  background: var(--success-soft);
+  border-color: #d4e9db;
+}
+.form-error,
+.danger,
+.toast.error,
+.empty.error {
+  color: var(--danger) !important;
+}
+.danger-button {
+  background: var(--danger);
+  color: #fff;
+}
+.toast.error {
+  border-color: #e9c8c5;
+}
+.notification-bell span,
+.unread-dot {
+  background: var(--primary);
+}
+.receipt-card.status-pending {
+  border-left-color: #d1a260;
+}
+.queue-entry.offered-entry {
+  border-left-color: var(--success);
+}
+.review-stars,
+.review-rating-buttons button.selected {
+  color: #a26a16;
+}
+
+/* Shared light icon and date treatment across learner, admin and teacher portals. */
+.icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  vertical-align: middle;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.icon-tile-medium {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.icon-tile-large {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+.icon-tile[data-tone='green'],
+.home-metric-icon[data-tone='green'],
+.home-shortcut-icon[data-tone='green'] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.icon-tile[data-tone='amber'],
+.home-metric-icon[data-tone='amber'],
+.home-shortcut-icon[data-tone='amber'] {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.course-icon,
+.stat-icon,
+.index-logo,
+.doc-icon,
+.suggestion-icon,
+.notice-icon,
+.storage-intro-icon,
+.teacher-hero-icon,
+.record-empty-icon,
+.score-emblem,
+.register-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.course-icon.green,
+.course-icon.teal,
+.stat-icon.green,
+.stat-icon.teal,
+.doc-icon.personal,
+.score-emblem.passed,
+.certificate-icon {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.course-icon.orange,
+.course-icon.yellow,
+.stat-icon.orange,
+.stat-icon.yellow {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.date-tile {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: var(--primary-border);
+}
+.date-tile strong,
+.date-tile small,
+.date-tile span {
+  color: inherit;
+}
+.class-meta .icon-tile,
+.knowledge-inline-metrics .icon-tile,
+.order-top .icon-tile {
+  display: inline-grid;
+}
+.class-meta .icon-tile svg {
+  color: inherit;
+}
+.nav-item > svg:first-child,
+.teacher-nav a > svg:first-child,
+.student-nav > a > svg:first-child,
+.more-menu a > svg:first-child,
+.mobile-secondary-nav a > svg:first-child {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+/* Compact inline icons use the same light background as the larger tiles. */
+.teacher-class-card > p > svg,
+.teacher-summary-count > svg,
+.teacher-section-tabs button > svg,
+.classroom-totals > div > svg,
+.exam-inline-summary > span > svg,
+.exam-meta > span > svg,
+.detail-meta > span > svg,
+.course-booking-facts > div > svg,
+.record-entry-meta > span > svg,
+.catalog-card-meta > span > svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  flex: none;
+}
+.panel-heading > svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  flex: none;
+}
+.avatar {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  overflow: hidden;
+}
+.avatar img {
   width: 100%;
-  height: auto;
-  color: #4b4b4b;
-  pointer-events: none;
-  overflow: visible;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
+.avatar-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.avatar-file-input {
+  display: none;
+}
+.avatar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.avatar-reset {
+  font-size: 12px;
+  padding: 4px;
+}
+.admin-account-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-account-link:hover {
+  color: var(--primary);
+}
+
 @media (max-width: 760px) {
   .student-content {
     padding-top: 21px;
@@ -191,152 +508,7 @@ textarea:focus,
     font-size: 10px;
     letter-spacing: 1.1px;
   }
-}
-
-.teacher-topbar,
-.topbar,
-.sidebar {
-  background: #fff;
-}
-
-@media (max-width: 760px) {
   .student-float-ai {
     display: none;
   }
-}
-
-/* Crisp monochrome actions and state styling for the preview. */
-.primary {
-  background: #202020;
-  color: #fff;
-  box-shadow: 0 3px 9px #0000001c;
-}
-.primary:hover:not(:disabled) {
-  background: #080808;
-}
-.secondary {
-  background: #fff;
-  color: #303030;
-  border-color: #d8d8d8;
-}
-.secondary:hover:not(:disabled) {
-  background: #f6f6f6;
-  border-color: #aaa;
-  color: #151515;
-}
-.logo-mark,
-.student-float-ai {
-  background: #202020;
-  color: #fff;
-}
-.student-float-ai:hover {
-  background: #111;
-}
-.top-ai {
-  background: #fff;
-  color: #242424;
-  border-color: #d9d9d9;
-}
-.pill.selected,
-.catalog-category-list button.selected,
-.record-filters button.selected {
-  background: #ededed;
-  color: #171717;
-  border-color: #d9d9d9;
-}
-.home-feature {
-  background: linear-gradient(115deg, #fff, #f2f2f2);
-  border-color: #e0e0e0;
-}
-.home-feature h2,
-.course-detail-banner h1,
-.catalog-banner h1,
-.schedule-heading h1,
-.record-spotlight h2 {
-  color: #171717;
-}
-.home-ai-button {
-  background: #fff;
-  border-color: #d7d7d7;
-  color: #272727;
-}
-.home-ai-button:hover {
-  background: #f4f4f4;
-}
-.record-spotlight {
-  background: linear-gradient(110deg, #fff, #f3f3f3);
-}
-.home-progress-ring > div,
-.record-spotlight-ring > div {
-  background: #fff;
-}
-.home-progress-ring strong,
-.record-spotlight-ring strong {
-  color: #202020;
-}
-.orders-wallet,
-.finance-balance-primary {
-  background: linear-gradient(145deg, #303030, #171717);
-  color: #fff;
-}
-.orders-wallet > a,
-.orders-wallet > small,
-.orders-wallet-counts span,
-.finance-balance-primary small,
-.finance-balance-primary > span {
-  color: #e2e2e2;
-}
-.catalog-cover-art .line-illustration,
-.course-detail-art .line-illustration,
-.line-illustration {
-  color: #444;
-}
-.catalog-card-cover.blue,
-.catalog-card-cover.green,
-.catalog-card-cover.teal {
-  background: #e9e9e9;
-}
-.catalog-card-cover.purple,
-.catalog-card-cover.orange,
-.catalog-card-cover.pink {
-  background: #f1f1f1;
-}
-.badge.open,
-.badge.paid,
-.badge.completed,
-.badge.graded,
-.badge.fulfilled {
-  background: #eaeaea;
-  color: #303030;
-}
-.badge.pending,
-.badge.waiting,
-.badge.submitted {
-  background: #fff;
-  border: 1px dashed #a9a9a9;
-  color: #555;
-}
-.badge.active,
-.badge.started {
-  background: #f0f0f0;
-  color: #3a3a3a;
-}
-.badge.ended,
-.badge.cancelled,
-.badge.expired,
-.badge.refunded {
-  background: #f4f4f4;
-  color: #727272;
-}
-.danger-button {
-  background: #343434;
-  color: #fff;
-}
-.form-error,
-.danger {
-  color: #3b3b3b !important;
-}
-.notification-bell span,
-.unread-dot {
-  background: #292929;
 }

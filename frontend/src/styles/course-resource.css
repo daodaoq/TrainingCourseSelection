@@ -1,0 +1,84 @@
+.resource-library-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.resource-library-heading h2 {
+  margin-bottom: 5px;
+}
+.resource-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.resource-filters input {
+  flex: 1;
+  min-width: 160px;
+}
+.resource-filters select {
+  max-width: 250px;
+}
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.resource-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+.resource-card h3 {
+  margin: 10px 0 6px;
+  overflow-wrap: anywhere;
+}
+.resource-card p {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+.resource-card small {
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.resource-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.resource-file-field {
+  border: 1px dashed var(--primary-border);
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--primary-soft);
+}
+.resource-file-field > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+}
+@media (max-width: 1050px) {
+  .resource-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .resource-cards {
+    grid-template-columns: 1fr;
+  }
+  .resource-filters select,
+  .resource-filters input {
+    width: 100%;
+    max-width: none;
+  }
+}

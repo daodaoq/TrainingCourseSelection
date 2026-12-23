@@ -44,7 +44,7 @@ export function AdminCourses() {
     <>
       <PageHeader
         title="课程管理"
-        description="维护培训课程体系、分类、课程介绍、学时与收费标准。"
+
         action={
           <button className="button primary" onClick={() => edit()}>
             <Plus size={18} /> 新增课程

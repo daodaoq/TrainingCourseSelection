@@ -33,9 +33,7 @@ export function CoursesPage() {
     <div className="catalog-page">
       <header className="catalog-banner">
         <div>
-          <span className="workspace-kicker">COURSE LIBRARY</span>
           <h1>课程中心</h1>
-          <p>找到与你的职业目标相符的课程，开始下一段学习。</p>
         </div>
         <div className="catalog-banner-art">
           <LibraryIllustration />

@@ -1,3 +1,4 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import { ArrowRight, Award, CalendarDays, ClipboardCheck, Clock3, FileQuestion } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -31,9 +32,13 @@ export function AssessmentPage() {
     <div className="exam-space">
       <header className="exam-intro">
         <div>
-          <span className="workspace-kicker">ASSESSMENT</span>
-          <h1>考试中心</h1>
-          <p>每一次测验，都是对学习成果的检验。</p>
+          <HeadingWithHelp
+            as="h1"
+            label="考试规则"
+            help="在考试开放时间内参加测验，开始后按规定时长答题并提交。通过必考测验是领取结业证书的条件之一。"
+          >
+            考试中心
+          </HeadingWithHelp>
           <div className="exam-inline-summary">
             <span>
               <FileQuestion size={17} /> {exams.length} 门测验
@@ -51,28 +56,12 @@ export function AssessmentPage() {
         <GrowthIllustration className="exam-intro-art" />
       </header>
       <div className="exam-workspace">
-        <aside className="exam-rules-rail">
-          <h3>考试安排</h3>
-          <div>
-            <CalendarDays size={18} />
-            <p>在开放时间内参加相应课程测验。</p>
-          </div>
-          <div>
-            <Clock3 size={18} />
-            <p>开始后按规定时长作答并及时提交。</p>
-          </div>
-          <div>
-            <Award size={18} />
-            <p>通过必考测验是领取结业证书的条件之一。</p>
-          </div>
-          <Link className="text-link" to="/teaching">
-            返回教学中心 <ArrowRight size={15} />
-          </Link>
-        </aside>
         <section className="exam-main">
           <div className="secondary-section-title">
             <h2>我的考试</h2>
-            <span>{exams.length} 门</span>
+            <Link className="text-link" to="/teaching">
+              返回教学中心 <ArrowRight size={15} />
+            </Link>
           </div>
           <LoadState {...request} retry={request.refresh}>
             {exams.length ? (

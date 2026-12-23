@@ -65,7 +65,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private void checkExpensiveRequest(String path, long accountId) {
         String subject = Long.toString(accountId);
-        if (path.equals("/api/assistant/chat")) {
+        if (path.endsWith("/assistant/chat")) {
             rateLimiter.check("ai-chat", subject, 30, Duration.ofMinutes(1));
             rateLimiter.check("ai-chat-day", subject, 300, Duration.ofDays(1));
         } else if (path.equals("/api/knowledge/search")) {
@@ -74,6 +74,12 @@ public class AuthInterceptor implements HandlerInterceptor {
                 || path.endsWith("/knowledge/documents")
                 || path.endsWith("/reindex")) {
             rateLimiter.check("knowledge-write", subject, 10, Duration.ofMinutes(1));
+        } else if (path.endsWith("/course-resources")) {
+            rateLimiter.check("course-resource-upload", subject, 15, Duration.ofMinutes(1));
+        } else if (path.contains("/attachments/") || path.endsWith("/attachments/tickets")) {
+            rateLimiter.check("business-attachment-upload", subject, 20, Duration.ofMinutes(1));
+        } else if (path.equals("/api/account/avatar")) {
+            rateLimiter.check("avatar-upload", subject, 10, Duration.ofMinutes(1));
         } else if (path.equals("/api/files") || path.equals("/api/admin/files")) {
             rateLimiter.check("file-upload", subject, 20, Duration.ofMinutes(1));
         }

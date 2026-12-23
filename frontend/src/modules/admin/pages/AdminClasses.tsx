@@ -68,7 +68,7 @@ export function AdminClasses() {
     <>
       <PageHeader
         title="班级管理"
-        description="维护开班计划、教师、授课安排和学位容量。"
+
         action={
           <button className="button primary" onClick={() => edit()}>
             <Plus size={18} /> 新增班级
@@ -166,6 +166,7 @@ export function AdminClasses() {
       {form && (
         <Modal
           title={id ? '编辑班级' : '新增班级'}
+          help="修改班级时，容量不得小于当前已占用学位。"
           onClose={() => setForm(undefined)}
           footer={
             <>
@@ -256,7 +257,6 @@ export function AdminClasses() {
                 onChange={(e) => set('capacity', +e.target.value)}
               />
             </label>
-            <div className="notice">修改班级时，容量不得小于当前已占用学位。</div>
           </form>
         </Modal>
       )}

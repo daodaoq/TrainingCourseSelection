@@ -1,3 +1,4 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import {
   AlertCircle,
   CheckCircle2,
@@ -109,8 +110,12 @@ export function DocumentImportPanel({
     <section className="panel knowledge-import-panel">
       <div className="panel-heading">
         <div>
-          <h2>文件导入与异步索引</h2>
-          <p>PDF、DOCX、TXT、Markdown 文件解析，后台分块及向量化</p>
+          <HeadingWithHelp
+            label="文件导入说明"
+            help="支持 PDF、DOCX、TXT、Markdown，最大 8 MB / 60,000 字符。PDF 需含可提取文本。原件保存在 MinIO，索引任务后台执行。"
+          >
+            文件导入
+          </HeadingWithHelp>
         </div>
         <label className={'button primary upload-button ' + (busy ? 'disabled' : '')}>
           <FileUp size={17} />
@@ -180,11 +185,10 @@ export function DocumentImportPanel({
         ) : (
           <div className="import-empty">
             <FileUp size={24} />
-            <span>上传文件后，MinIO 保存原件，RabbitMQ 驱动索引任务；进度将在此展示。</span>
+            <span>暂无导入记录</span>
           </div>
         )}
       </LoadState>
-      <div className="knowledge-note">最大 8MB / 60,000 字符；PDF 支持可提取文本的文档。</div>
     </section>
   )
 }

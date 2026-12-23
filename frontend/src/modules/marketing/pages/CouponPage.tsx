@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dateTime, message, money } from '../../../shared/api'
 import { Empty, LoadState, PageHeader, useToast } from '../../../shared/ui'
+import { IconTile } from '../../../shared/IconTile'
 import { useRequest } from '../../../shared/useRequest'
 import { VoucherIllustration } from '../../../shared/illustrations/VoucherIllustration'
 import { marketingApi } from '../api'
@@ -30,14 +31,13 @@ export function CouponPage() {
   }
   return (
     <>
-      <PageHeader title="优惠券中心" description="领取培训优惠券，报名时享受真实的订单金额抵扣。" />
+      <PageHeader
+        title="优惠券中心"
+        description="报名确认时使用适用优惠券。创建订单时占用，缴费后使用；取消、超时或退费时，有效期内的优惠券自动返还。"
+      />
       <div className="coupon-hero">
         <div>
-          <span>
-            <Gift size={18} /> 学习成长福利
-          </span>
-          <h2>学习好技能，报名更实惠</h2>
-          <p>领取优惠活动后，选择适用课程和班级，在确认报名时使用优惠券。</p>
+          <h2>{coupons.filter((c) => c.status === 'AVAILABLE').length} 张可用优惠券</h2>
           <Link className="button primary" to="/courses">
             去选课 <ArrowRight size={16} />
           </Link>
@@ -75,7 +75,10 @@ export function CouponPage() {
                       {v.courseTitle} · {c.description}
                     </p>
                     <small>
-                      <Clock3 size={14} /> 截止 {dateTime(c.endAt)}
+                      <IconTile>
+                        <Clock3 size={14} />
+                      </IconTile>{' '}
+                      截止 {dateTime(c.endAt)}
                     </small>
                     <div className="coupon-stock">
                       <span>剩余 {v.remaining} 张</span>
@@ -134,9 +137,6 @@ export function CouponPage() {
           </div>
         )}
       </LoadState>
-      <div className="notice">
-        优惠券在创建订单时占用，缴费后使用；取消、超时或退费时，仍在有效期内的优惠券自动返还。
-      </div>
     </>
   )
 }

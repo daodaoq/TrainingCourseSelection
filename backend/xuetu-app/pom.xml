@@ -11,6 +11,14 @@
     <dependencies>
         <dependency>
             <groupId>cn.xuetu</groupId>
+            <artifactId>xuetu-attachment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.xuetu</groupId>
+            <artifactId>xuetu-resource</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.xuetu</groupId>
             <artifactId>xuetu-storage</artifactId>
         </dependency>
         <dependency>

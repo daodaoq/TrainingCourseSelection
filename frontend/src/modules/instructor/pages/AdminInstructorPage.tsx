@@ -42,7 +42,7 @@ export function AdminInstructorPage() {
     <>
       <PageHeader
         title="讲师管理"
-        description="维护讲师资料与登录账号，分配授课班级，并校验跨班课时冲突。"
+        description="分配授课班级时会校验跨班课时冲突。"
         action={
           <button className="button primary" onClick={() => setEditor({})}>
             <Plus size={18} /> 新增讲师

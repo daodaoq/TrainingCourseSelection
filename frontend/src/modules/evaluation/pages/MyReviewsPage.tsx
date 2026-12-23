@@ -14,9 +14,7 @@ export function MyReviewsPage() {
     <div className="review-journal">
       <header className="review-journal-heading">
         <div>
-          <span className="workspace-kicker">MY FEEDBACK</span>
           <h1>我的课程评价</h1>
-          <p>记录学习感受，查看审核反馈和讲师回复。</p>
         </div>
         <FeedbackIllustration className="review-journal-art" />
       </header>

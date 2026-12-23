@@ -17,6 +17,8 @@ public interface InstructorService {
 
     InstructorView assign(long instructorId, long classId);
 
+    InstructorView assignUnassigned(long instructorId, long classId);
+
     void unassign(long classId);
 
     InstructorView profile(long accountId);

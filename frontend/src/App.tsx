@@ -32,6 +32,11 @@ const TeachingPage = lazy(() =>
 const SupportPage = lazy(() =>
   import('./modules/support/pages/SupportPage').then((m) => ({ default: m.SupportPage })),
 )
+const CourseResourcePage = lazy(() =>
+  import('./modules/resource/pages/CourseResourcePage').then((m) => ({
+    default: m.CourseResourcePage,
+  })),
+)
 const AssistantPage = lazy(() =>
   import('./modules/assistant/pages/AssistantPage').then((m) => ({ default: m.AssistantPage })),
 )
@@ -115,6 +120,9 @@ const AdminCampaignPage = lazy(() =>
 )
 const AdminFinancePage = lazy(() =>
   import('./modules/finance/pages/AdminFinancePage').then((m) => ({ default: m.AdminFinancePage })),
+)
+const AdminPersonalPage = lazy(() =>
+  import('./modules/admin/pages/AdminPersonalPage').then((m) => ({ default: m.AdminPersonalPage })),
 )
 const AdminAccountPage = lazy(() =>
   import('./modules/admin/pages/AdminAccountPage').then((m) => ({ default: m.AdminAccountPage })),
@@ -202,9 +210,12 @@ function Screen() {
           <Route path="finance" element={<AdminFinancePage />} />
           <Route path="tickets" element={<AdminTickets />} />
           <Route path="students" element={<AdminAccountPage />} />
+          <Route path="account" element={<AdminPersonalPage />} />
           <Route path="instructors" element={<AdminInstructorPage />} />
           <Route path="evaluations" element={<AdminEvaluationPage />} />
           <Route path="knowledge" element={<AdminKnowledge />} />
+          <Route path="assistant" element={<AssistantPage />} />
+          <Route path="resources" element={<CourseResourcePage />} />
           <Route path="ai" element={<AdminAI />} />
           <Route path="audit" element={<AdminAuditPage />} />
           <Route path="files" element={<FileLibraryPage admin />} />
@@ -221,6 +232,8 @@ function Screen() {
           <Route index element={<TeacherDashboard />} />
           <Route path="classes/:id" element={<TeacherClassPage />} />
           <Route path="account" element={<TeacherAccountPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
+          <Route path="resources" element={<CourseResourcePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/teacher" replace />} />
       </Routes>
@@ -234,6 +247,7 @@ function Screen() {
         <Route path="classes" element={<ClassesPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="files" element={<FileLibraryPage />} />
+        <Route path="resources" element={<CourseResourcePage />} />
         <Route path="order-events" element={<OrderActivityPage />} />
         <Route path="learning" element={<LearningPage />} />
         <Route path="evaluations" element={<MyReviewsPage />} />

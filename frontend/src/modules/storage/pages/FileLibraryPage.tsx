@@ -1,3 +1,4 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import { Download, FileText, HardDrive, Search, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
@@ -79,21 +80,18 @@ export function FileLibraryPage({ admin = false }: { admin?: boolean }) {
   const rows = request.data?.items || []
   return (
     <div>
-      <PageHeader
-        title={admin ? '官方文件管理' : '学习资料库'}
-        description={
-          admin
-            ? '上传官方学习资料，查看教务知识导入原件。'
-            : '集中保存个人学习文件，下载官方资料和知识导入原件。'
-        }
-      />
+      <PageHeader title={admin ? '官方文件管理' : '学习资料库'} />
       <section className="panel storage-intro">
         <div className="storage-intro-icon">
           <HardDrive size={34} strokeWidth={1.3} />
         </div>
         <div className="grow">
-          <h2>{admin ? '官方资料空间' : '我的资料空间'}</h2>
-          <p>文件保存在 MinIO 私有存储桶，下载时校验访问权限与文件完整性。单文件最大 8 MB。</p>
+          <HeadingWithHelp
+            label="资料上传说明"
+            help="单文件最大 8 MB。文件存入 MinIO 私有桶，下载时校验权限、大小及 SHA-256。知识导入原件不可直接删除。"
+          >
+            {admin ? '官方资料空间' : '我的资料空间'}
+          </HeadingWithHelp>
         </div>
         <label className={'button primary' + (busy ? ' disabled' : '')}>
           <Upload size={17} />

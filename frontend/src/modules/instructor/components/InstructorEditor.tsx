@@ -47,6 +47,9 @@ export function InstructorEditor({
   return (
     <Modal
       title={teacher ? '编辑讲师资料' : '新增讲师账号'}
+      help={
+        teacher?.classes.length ? '已有授课班级的讲师，请先解除班级分配再修改姓名。' : undefined
+      }
       onClose={onClose}
       footer={
         <>
@@ -106,9 +109,7 @@ export function InstructorEditor({
             />
           </label>
         </div>
-        {teacher?.classes.length ? (
-          <p className="muted">已有授课班级的讲师，请先解除班级分配再修改姓名。</p>
-        ) : null}
+
         <div className="form-two">
           <label>
             联系电话

@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS student (
   phone VARCHAR(30) NOT NULL,
   email VARCHAR(100) NOT NULL,
   password_salt VARCHAR(64) NOT NULL,
-  password_hash VARCHAR(128) NOT NULL
+  password_hash VARCHAR(128) NOT NULL,
+  avatar_version VARCHAR(36) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS student_role (

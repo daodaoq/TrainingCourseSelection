@@ -18,6 +18,7 @@ import cn.xuetu.assistant.mapper.ChatMessageMapper;
 import cn.xuetu.assistant.mapper.ConversationMapper;
 import cn.xuetu.assistant.service.AssistantService;
 import cn.xuetu.assistant.service.ConversationService;
+import cn.xuetu.auth.service.AuthService;
 import cn.xuetu.common.exception.ApiException;
 import cn.xuetu.knowledge.service.SearchAudit;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -46,6 +47,7 @@ public class ConversationServiceImpl implements ConversationService {
     private final SearchAudit searchAudit;
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
+    private final AuthService auth;
 
     public ConversationServiceImpl(
             ConversationMapper conversations,
@@ -55,7 +57,8 @@ public class ConversationServiceImpl implements ConversationService {
             AssistantService assistant,
             SearchAudit searchAudit,
             StringRedisTemplate redis,
-            ObjectMapper json) {
+            ObjectMapper json,
+            AuthService auth) {
         this.conversations = conversations;
         this.messages = messages;
         this.requests = requests;
@@ -64,6 +67,7 @@ public class ConversationServiceImpl implements ConversationService {
         this.searchAudit = searchAudit;
         this.redis = redis;
         this.json = json;
+        this.auth = auth;
     }
 
     private ConversationSummary summary(Conversation c) {
@@ -72,7 +76,7 @@ public class ConversationServiceImpl implements ConversationService {
 
     private Conversation owned(long student, long id) {
         var c = conversations.selectById(id);
-        if (c == null || c.studentId != student) {
+        if (c == null || c.studentId != student || !auth.role(student).equals(c.roleScope)) {
             throw ApiException.missing("会话不存在");
         }
         return c;
@@ -84,6 +88,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .selectList(
                         new QueryWrapper<Conversation>()
                                 .eq("student_id", student)
+                                .eq("role_scope", auth.role(student))
                                 .orderByDesc("updated_at", "id")
                                 .last("LIMIT 100"))
                 .stream()
@@ -95,6 +100,7 @@ public class ConversationServiceImpl implements ConversationService {
     public ConversationSummary create(long student, String title) {
         Conversation c = new Conversation();
         c.studentId = student;
+        c.roleScope = auth.role(student);
         c.title =
                 title == null || title.isBlank()
                         ? "新对话"

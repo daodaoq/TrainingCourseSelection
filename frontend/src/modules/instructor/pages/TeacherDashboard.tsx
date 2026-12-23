@@ -17,10 +17,7 @@ export function TeacherDashboard() {
   const dashboard = request.data
   return (
     <>
-      <PageHeader
-        title="我的授课"
-        description="在这里查看负责的班级，安排教学计划，跟进学习与考核情况。"
-      />
+      <PageHeader title="我的授课" />
       <LoadState {...request} retry={request.refresh}>
         {dashboard && (
           <>
@@ -30,7 +27,7 @@ export function TeacherDashboard() {
                   <GraduationCap size={16} /> 教学工作台
                 </span>
                 <h2>你好，{dashboard.displayName}</h2>
-                <p>授课方向：{dashboard.specialty}。今天也一起帮助学员进步吧。</p>
+                <p>授课方向：{dashboard.specialty}</p>
               </div>
               <div className="teacher-hero-icon">
                 <BookOpenCheck size={58} strokeWidth={1.4} />

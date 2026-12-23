@@ -51,10 +51,7 @@ export function AdminTeaching() {
   const selected = classes.data?.find((c) => c.id === classId) || classes.data?.[0]
   return (
     <>
-      <PageHeader
-        title="教学与作业管理"
-        description="发布课时、布置作业、批改学员提交并跟踪结业证书。"
-      />
+      <PageHeader title="教学与作业管理" />
       <div className="admin-extended-tabs">
         <button
           className={'pill ' + (section === 'plan' ? 'selected' : '')}

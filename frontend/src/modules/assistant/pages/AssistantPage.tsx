@@ -1,3 +1,4 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import {
   ArrowUpRight,
   Bell,
@@ -33,21 +34,48 @@ import { useAuth } from '../../auth/context/AuthContext'
 import { ChatIllustration } from '../../../shared/illustrations/ChatIllustration'
 
 type ChatMessage = Turn & Partial<Pick<Reply, 'mode' | 'sources' | 'actions' | 'tools'>>
-const suggestions = [
-  { icon: BookOpen, text: '有什么适合零基础的课程？', desc: '发现学习方向' },
-  { icon: CalendarDays, text: '查询 Python 开班计划与剩余学位', desc: '查看班级实时信息' },
-  { icon: ClipboardList, text: '查看我的报名记录', desc: '管理报名订单' },
-  { icon: Wallet, text: '帮我缴费待支付的订单', desc: '自然语言办理业务' },
-  { icon: ListOrdered, text: '查看我的候补记录', desc: '候补排队与领取' },
-  { icon: ClipboardCheck, text: '查看我的教学计划和作业', desc: '学习任务与证书' },
-  { icon: Bell, text: '查看我的未读通知', desc: '获取最新业务动态' },
-  { icon: ClipboardCheck, text: '查看我的课程评价', desc: '查看课程反馈审核状态' },
-  { icon: Wallet, text: '查看我的交易流水', desc: '查看模拟账单记录' },
-  { icon: RotateCcw, text: '退费政策是怎样的？', desc: '引用知识库回答' },
+const studentSuggestions = [
+  { icon: BookOpen, text: '有什么适合零基础的课程？' },
+  { icon: CalendarDays, text: '查询 Python 开班计划与剩余学位' },
+  { icon: ClipboardList, text: '查看我的报名记录' },
+  { icon: Wallet, text: '帮我缴费待支付的订单' },
+  { icon: ListOrdered, text: '查看我的候补记录' },
+  { icon: ClipboardCheck, text: '查看我的教学计划和作业' },
+  { icon: Bell, text: '查看我的未读通知' },
+  { icon: ClipboardCheck, text: '查看我的课程评价' },
+  { icon: Wallet, text: '查看我的交易流水' },
+  { icon: RotateCcw, text: '退费政策是怎样的？' },
+  { icon: FileText, text: '查看我已报名的课程资源' },
 ]
 
+const adminSuggestions = [
+  { icon: ClipboardList, text: '查看教务经营概览' },
+  { icon: Wallet, text: '查询模拟财务汇总' },
+  { icon: CalendarDays, text: '查看所有班级的余位和开班计划' },
+  { icon: UserRound, text: '查看讲师分配情况' },
+  { icon: ClipboardCheck, text: '查看试卷状态及考试人数' },
+  { icon: FileText, text: '查看课程资源与发布状态' },
+]
+const teacherSuggestions = [
+  { icon: BookOpen, text: '查看我的授课班级' },
+  { icon: ClipboardCheck, text: '查看我的待批改作业统计' },
+  { icon: CalendarDays, text: '查看我的教学工作台概览' },
+  { icon: FileText, text: '查看班级课程资源' },
+  { icon: Sparkles, text: '怎样布置课时作业？' },
+]
 export function AssistantPage() {
   const { user } = useAuth()
+  const role = user?.role || 'STUDENT'
+  const endpoint =
+    (role === 'ADMIN' ? '/admin' : role === 'TEACHER' ? '/teacher' : '') + '/assistant'
+  const pageTitle =
+    role === 'ADMIN' ? 'AI 教务助手' : role === 'TEACHER' ? 'AI 教学助手' : 'AI 报名助手'
+  const suggestions =
+    role === 'ADMIN'
+      ? adminSuggestions
+      : role === 'TEACHER'
+        ? teacherSuggestions
+        : studentSuggestions
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -60,7 +88,7 @@ export function AssistantPage() {
   const toast = useToast()
   const workspace = useRequest(() =>
     api<{ status: { modelEnabled: boolean; toolCount: number }; conversations: Conversation[] }>(
-      '/assistant/workspace',
+      endpoint + '/workspace',
     ),
   )
   const history = { ...workspace, data: workspace.data?.conversations }
@@ -80,7 +108,7 @@ export function AssistantPage() {
     if (busy) return
     setBusy(true)
     try {
-      const detail = await api<ConversationDetail>('/assistant/conversations/' + id)
+      const detail = await api<ConversationDetail>(endpoint + '/conversations/' + id)
       setConversationId(id)
       setMessages(
         detail.messages.map((m) => ({
@@ -106,7 +134,7 @@ export function AssistantPage() {
     setInput('')
     setBusy(true)
     try {
-      const reply = await post<ChatReply>('/assistant/chat', { message: q, conversationId })
+      const reply = await post<ChatReply>(endpoint + '/chat', { message: q, conversationId })
       setConversationId(reply.conversationId)
       setMessages((m) => [...m, { role: 'assistant', content: reply.answer, ...reply }])
       history.refresh()
@@ -121,7 +149,7 @@ export function AssistantPage() {
     if (actionState[card.token]) return
     setActionState((s) => ({ ...s, [card.token]: 'loading' }))
     try {
-      await post('/assistant/confirm', { token: card.token, conversationId })
+      await post(endpoint + '/confirm', { token: card.token, conversationId })
       setActionState((s) => ({ ...s, [card.token]: 'done' }))
       toast('操作已成功办理')
       setMessages((m) => [
@@ -150,7 +178,7 @@ export function AssistantPage() {
   async function removeHistory() {
     if (!deleting) return
     try {
-      await api('/assistant/conversations/' + deleting.id, { method: 'DELETE' })
+      await api(endpoint + '/conversations/' + deleting.id, { method: 'DELETE' })
       if (conversationId === deleting.id) newChat()
       setDeleting(undefined)
       history.refresh()
@@ -163,7 +191,7 @@ export function AssistantPage() {
   async function rename() {
     if (!renaming || !title.trim()) return
     try {
-      await put('/assistant/conversations/' + renaming.id, { title })
+      await put(endpoint + '/conversations/' + renaming.id, { title })
       setRenaming(undefined)
       history.refresh()
       toast('会话标题已更新')
@@ -181,8 +209,19 @@ export function AssistantPage() {
     <div className="assistant-page">
       <div className="page-heading assistant-heading">
         <div>
-          <h1>AI 报名助手</h1>
-          <p>职业培训咨询、候补、报名、教学任务、服务工单及知识检索。</p>
+          <HeadingWithHelp
+            as="h1"
+            label="AI 助手说明"
+            help={
+              role === 'ADMIN'
+                ? '可按教务权限查询经营、班级、讲师、考试和资源信息；业务操作须本人确认。'
+                : role === 'TEACHER'
+                  ? '仅可查询本人授课班级及授权资料，布置作业、批改和资源操作须本人确认。'
+                  : '可咨询课程、报名、教学、课件及知识资料，会话仅本人可访问。'
+            }
+          >
+            {pageTitle}
+          </HeadingWithHelp>
         </div>
         <button className="button secondary" disabled={busy} onClick={newChat}>
           <Plus size={17} /> 新对话
@@ -230,7 +269,7 @@ export function AssistantPage() {
                 </div>
               ))
             ) : (
-              <p className="conversation-empty">新对话会保存在你的账号下。</p>
+              <p className="conversation-empty">暂无历史会话</p>
             )}
           </div>
         </aside>
@@ -241,10 +280,11 @@ export function AssistantPage() {
                 <Sparkles size={23} />
               </span>
               <div>
-                <strong>学途 AI 助手</strong>
+                <strong>{pageTitle}</strong>
                 <small>
                   <span className="online-dot" /> {model ? 'DeepSeek 已配置' : '本地演示模式'} · RAG
-                  知识增强 · {workspace.data?.status.toolCount || 50} 个工具
+                  知识增强 · {workspace.data?.status.toolCount || (role === 'STUDENT' ? 51 : 11)}{' '}
+                  个工具
                 </small>
               </div>
             </div>
@@ -258,8 +298,8 @@ export function AssistantPage() {
                 <div className="assistant-welcome-art">
                   <ChatIllustration />
                 </div>
-                <h2>你好，{user?.displayName}！我是学途 AI 助手。</h2>
-                <p>从课程咨询到课时签到、工单办理，一句话就能开始。</p>
+                <h2>你好，{user?.displayName}！</h2>
+
                 <div className="suggestions">
                   {suggestions.map((s) => (
                     <button key={s.text} onClick={() => send(s.text)}>
@@ -268,7 +308,6 @@ export function AssistantPage() {
                       </span>
                       <div>
                         <strong>{s.text}</strong>
-                        <small>{s.desc}</small>
                       </div>
                       <ArrowUpRight size={15} />
                     </button>
@@ -376,7 +415,6 @@ export function AssistantPage() {
                 <Send size={21} />
               </button>
             </div>
-            <p>AI 回答可能存在误差，实际业务信息以系统数据为准。会话仅本人可访问。</p>
           </form>
         </div>
       </div>

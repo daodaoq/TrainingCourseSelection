@@ -60,10 +60,7 @@ export function AdminEvaluationPage() {
   const review = selected?.review
   return (
     <>
-      <PageHeader
-        title="课程评价审核"
-        description="维护真实培训反馈，审核学员评价并管理公开状态。"
-      />
+      <PageHeader title="课程评价审核" />
       <div className="filter-panel inline-filter">
         <select
           aria-label="评价状态"

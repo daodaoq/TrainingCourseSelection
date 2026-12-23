@@ -11,6 +11,7 @@ public class Conversation {
     public Long id;
 
     public Long studentId;
+    public String roleScope;
     public String title;
     public LocalDateTime createdAt;
     public LocalDateTime updatedAt;

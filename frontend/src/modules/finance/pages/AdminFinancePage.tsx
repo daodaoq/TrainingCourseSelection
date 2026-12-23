@@ -57,10 +57,7 @@ export function AdminFinancePage() {
     max = Math.max(1, ...days.map((x) => Math.max(x.payment, x.refund)))
   return (
     <>
-      <PageHeader
-        title="财务与模拟发票"
-        description="查询缴退费流水、统计净收入、审核电子模拟发票并导出 CSV。"
-      />
+      <PageHeader title="财务与模拟发票" />
       <LoadState {...summary} retry={summary.refresh}>
         <div className="stats-grid">
           <div className="stat-card">

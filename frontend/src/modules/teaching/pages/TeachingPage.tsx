@@ -18,6 +18,9 @@ import type {
 } from '../../../shared/extendedTypes'
 import { Badge, CourseIcon, Empty, LoadState, Modal, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
+import { FilePicker } from '../../../shared/FilePicker'
+import { attachmentApi, uploadAttachments } from '../../attachment/api'
+import { AttachmentList } from '../../attachment/components/AttachmentList'
 export function TeachingPage() {
   const r = useRequest(() =>
       api<{
@@ -35,8 +38,16 @@ export function TeachingPage() {
   const [lesson, setLesson] = useState<LessonView>(),
     [assignment, setAssignment] = useState<AssignmentView>(),
     [answer, setAnswer] = useState(''),
+    [files, setFiles] = useState<File[]>([]),
     [certificate, setCertificate] = useState<Certificate>(),
     [busy, setBusy] = useState(false)
+  const attachmentRequest = useRequest(
+    () =>
+      assignment
+        ? attachmentApi.assignment('/attachments', assignment.assignment.id)
+        : Promise.resolve(undefined),
+    [assignment?.assignment.id],
+  )
   const tracks = r.data?.tracks || [],
     track = tracks.find((t) => t.record.id === trackId) || tracks[0]
   async function checkIn() {
@@ -57,9 +68,13 @@ export function TeachingPage() {
     if (!assignment) return
     setBusy(true)
     try {
-      await post('/teaching/assignments/' + assignment.assignment.id + '/submit', {
-        content: answer,
-      })
+      await uploadAttachments(
+        '/attachments/assignments/' + assignment.assignment.id + '/submit',
+        {
+          content: answer,
+        },
+        files,
+      )
       toast('作业已提交，等待教务批改')
       setAssignment(undefined)
       r.refresh()
@@ -87,9 +102,13 @@ export function TeachingPage() {
     <div className="teaching-page">
       <header className="classroom-header">
         <div>
-          <span className="workspace-kicker">MY CLASSROOM</span>
           <h1>教学中心</h1>
-          <p>课时安排、作业任务和结业记录集中查看。</p>
+          <Link
+            className="text-link"
+            to={'/resources' + (track ? '?classId=' + track.record.classId : '')}
+          >
+            <FileText size={15} /> 课程资源
+          </Link>
         </div>
         <div className="classroom-totals">
           <div>
@@ -142,7 +161,6 @@ export function TeachingPage() {
             <div className="classroom-main">
               <div className="teaching-overview panel">
                 <div>
-                  <div className="eyebrow">CLASS LEARNING PLAN</div>
                   <h2>{track.record.className}</h2>
                   <p>
                     {track.record.instructor} · {track.record.startDate} — {track.record.endDate}
@@ -243,6 +261,7 @@ export function TeachingPage() {
                             onClick={() => {
                               setAssignment(a)
                               setAnswer(a.submission?.content || '')
+                              setFiles([])
                             }}
                           >
                             {a.canSubmit ? '提交作业' : '查看详情'}
@@ -261,7 +280,7 @@ export function TeachingPage() {
                 </div>
                 <div className="grow">
                   <h2>职业培训结业证书</h2>
-                  <p>{track.certificate.reason}。完成所有课时签到及作业考核后可领取。</p>
+                  <p>{track.certificate.reason}</p>
                 </div>
                 {track.certificate.certificate ? (
                   <button
@@ -339,7 +358,7 @@ export function TeachingPage() {
               {assignment.canSubmit && (
                 <button
                   className="button primary"
-                  disabled={busy || !answer.trim()}
+                  disabled={busy || (!answer.trim() && !files.length)}
                   onClick={submit}
                 >
                   提交作业
@@ -352,6 +371,18 @@ export function TeachingPage() {
             截止 {dateTime(assignment.assignment.deadline)} · 满分 {assignment.assignment.maxScore}
           </div>
           <div className="doc-body">{assignment.assignment.instructions}</div>
+          {attachmentRequest.loading ? (
+            <p className="muted">正在加载附件…</p>
+          ) : attachmentRequest.error ? (
+            <p className="notice">{attachmentRequest.error}</p>
+          ) : (
+            !!attachmentRequest.data?.materials.length && (
+              <div className="attachment-section">
+                <strong>任务附件</strong>
+                <AttachmentList base="/attachments" files={attachmentRequest.data.materials} />
+              </div>
+            )
+          )}
           <label className="field-label">
             作业正文
             <textarea
@@ -362,6 +393,24 @@ export function TeachingPage() {
               maxLength={20000}
             />
           </label>
+          {!attachmentRequest.loading &&
+            !attachmentRequest.error &&
+            !!attachmentRequest.data?.submission.length && (
+              <div className="attachment-section">
+                <strong>已提交的成果文件</strong>
+                <AttachmentList base="/attachments" files={attachmentRequest.data.submission} />
+              </div>
+            )}
+          {assignment.canSubmit && (
+            <div className="attachment-section">
+              <strong>
+                {attachmentRequest.data?.submission.length
+                  ? '更换成果附件（选填）'
+                  : '成果附件（选填）'}
+              </strong>
+              <FilePicker files={files} onChange={setFiles} disabled={busy} />
+            </div>
+          )}
           {assignment.submission?.status === 'GRADED' && (
             <div className="notice success">
               <strong>{assignment.submission.score} 分</strong> · {assignment.submission.feedback}

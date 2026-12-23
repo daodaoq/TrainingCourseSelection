@@ -7,7 +7,7 @@ import java.util.List;
 
 /** Business service contract. */
 public interface AssistantService {
-    AssistantStatus status();
+    AssistantStatus status(long account);
 
     AssistantReply ask(long student, String question, List<ChatTurn> history);
 }

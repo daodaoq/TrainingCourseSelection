@@ -37,10 +37,7 @@ export function AdminAccountPage() {
   }
   return (
     <>
-      <PageHeader
-        title="学员账号管理"
-        description="查询学员基础资料、账号状态、注册时间和最近登录；教务可启用或停用账号。"
-      />
+      <PageHeader title="学员账号管理" />
       <div className="filter-panel inline-filter">
         <div className="search-input">
           <Search size={18} />

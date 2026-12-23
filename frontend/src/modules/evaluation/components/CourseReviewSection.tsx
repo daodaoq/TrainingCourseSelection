@@ -1,5 +1,6 @@
 import { MessageCircle, Pencil, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import { Empty, LoadState } from '../../../shared/ui'
 import { Pagination } from '../../../shared/Pagination'
 import { useRequest } from '../../../shared/useRequest'
@@ -23,10 +24,9 @@ export function CourseReviewSection({ courseId }: { courseId: number }) {
     <section className="panel course-review-section" id="course-reviews">
       <div className="panel-heading">
         <div>
-          <h2>
+          <HeadingWithHelp label="评价规则" help="评价由实际参加培训的学员提交，审核通过后公开。">
             <MessageCircle size={20} /> 学员评价
-          </h2>
-          <p>来自实际参加培训学员的学习体验，审核后公开展示。</p>
+          </HeadingWithHelp>
         </div>
         {data?.eligibility.eligible && (
           <button className="button primary" onClick={() => setEditing(true)}>
@@ -59,7 +59,7 @@ export function CourseReviewSection({ courseId }: { courseId: number }) {
               {data.reviews.items.length ? (
                 data.reviews.items.map((r) => <ReviewCard review={r} key={r.id} />)
               ) : (
-                <Empty title="暂无已公开评价" detail="完成部分学习后，你也可以分享真实感受。" />
+                <Empty title="暂无已公开评价" />
               )}
             </div>
             <Pagination

@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpenCheck, ClipboardList, Star, Users } from 'lucide-react'
+import { ArrowLeft, BookOpenCheck, ClipboardList, FolderOpen, Star, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AdminTable } from '../../../shared/AdminTable'
@@ -25,14 +25,21 @@ export function TeacherClassPage() {
           <>
             <PageHeader
               title={data.trainingClass.name}
-              description={
+              meta={
                 data.trainingClass.courseTitle +
                 ' · ' +
                 data.trainingClass.startDate +
                 ' 至 ' +
                 data.trainingClass.endDate
               }
-              action={<Badge status={data.trainingClass.status} />}
+              action={
+                <div className="button-group">
+                  <Badge status={data.trainingClass.status} />
+                  <Link className="button secondary" to={'/teacher/resources?classId=' + classId}>
+                    <FolderOpen size={16} /> 班级资源
+                  </Link>
+                </div>
+              }
             />
             <section className="panel teacher-class-summary">
               <CourseIcon

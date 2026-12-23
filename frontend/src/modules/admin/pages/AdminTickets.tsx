@@ -1,10 +1,13 @@
 import { Send } from 'lucide-react'
 import { useState } from 'react'
-import { api, dateTime, message, post, query } from '../../../shared/api'
+import { api, dateTime, message, query } from '../../../shared/api'
 import type { Ticket } from '../../../shared/extendedTypes'
 import { Empty, LoadState, PageHeader, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
 import { TicketBadge } from '../../support/components/TicketBadge'
+import { FilePicker } from '../../../shared/FilePicker'
+import { attachmentApi, uploadAttachments } from '../../attachment/api'
+import { AttachmentList } from '../../attachment/components/AttachmentList'
 
 export function AdminTickets() {
   const [status, setStatus] = useState(''),
@@ -12,26 +15,40 @@ export function AdminTickets() {
     [nextStatus, setNextStatus] = useState('IN_PROGRESS'),
     [priority, setPriority] = useState('NORMAL'),
     [content, setContent] = useState(''),
+    [files, setFiles] = useState<File[]>([]),
     [busy, setBusy] = useState(false),
     toast = useToast()
   const r = useRequest(() => api<Ticket[]>('/admin/support/tickets' + query({ status })), [status]),
     rows = r.data || [],
     ticket = rows.find((t) => t.id === selected)
+  const attachmentRequest = useRequest(
+    () => (ticket ? attachmentApi.ticket('/admin/attachments', ticket.id) : Promise.resolve([])),
+    [ticket?.id, ticket?.messages.length, ticket?.updatedAt],
+  )
+  const attachments =
+    attachmentRequest.loading || attachmentRequest.error ? [] : attachmentRequest.data || []
   function select(t: Ticket) {
     setSelected(t.id)
     setNextStatus(t.status === 'OPEN' ? 'IN_PROGRESS' : t.status)
     setPriority(t.priority)
     setContent('')
+    setFiles([])
   }
   async function reply() {
     if (!ticket) return
     setBusy(true)
     try {
-      await post('/admin/support/tickets/' + ticket.id + '/reply', {
-        content,
-        status: nextStatus,
-        priority,
-      })
+      await uploadAttachments(
+        '/admin/attachments/tickets/' + ticket.id + '/reply',
+        {
+          content,
+          status: nextStatus,
+          priority,
+        },
+        files,
+      )
+      setFiles([])
+      attachmentRequest.refresh()
       toast('工单已更新，学员将收到通知')
       setContent('')
       r.refresh()
@@ -43,7 +60,7 @@ export function AdminTickets() {
   }
   return (
     <>
-      <PageHeader title="咨询工单管理" description="接单、设置优先级、回复学员和解决服务问题。" />
+      <PageHeader title="咨询工单管理" />
       <div className="filter-panel inline-filter">
         <select
           value={status}
@@ -106,9 +123,14 @@ export function AdminTickets() {
                         <small>{dateTime(m.createdAt)}</small>
                       </div>
                       <p>{m.content}</p>
+                      <AttachmentList
+                        base="/admin/attachments"
+                        files={attachments.filter((file) => file.targetId === m.id)}
+                      />
                     </article>
                   ))}
                 </div>
+                {attachmentRequest.error && <p className="notice">{attachmentRequest.error}</p>}
                 <div className="ticket-reply">
                   <div className="form-two">
                     <label className="field-label">
@@ -133,7 +155,9 @@ export function AdminTickets() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="输入教务回复，或仅更新工单状态…"
+                    maxLength={5000}
                   />
+                  <FilePicker files={files} onChange={setFiles} disabled={busy} />
                   <button className="button primary" disabled={busy} onClick={reply}>
                     <Send size={16} /> 保存处理结果
                   </button>

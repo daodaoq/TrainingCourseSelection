@@ -1,4 +1,5 @@
-import { Activity, Database, HardDrive, RefreshCw, Server } from 'lucide-react'
+import { HeadingWithHelp } from '../../../shared/HelpTip'
+import { Database, HardDrive, RefreshCw, Server } from 'lucide-react'
 import { useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
 import { api, dateTime, message, post, query } from '../../../shared/api'
@@ -16,6 +17,12 @@ type SearchState = {
   lastSyncAt: string
 }
 type StorageState = { ready: boolean; bucket: string; files: number; pendingDeletes: number }
+type AttachmentState = {
+  taskMaterials: number
+  submissionFiles: number
+  ticketFiles: number
+  pendingDeletes: number
+}
 type MessagingState = {
   ready: boolean
   pending: number
@@ -60,6 +67,7 @@ export function MiddlewarePage() {
       api<StorageState>('/admin/storage/status'),
       api<SearchState>('/admin/search/status'),
       api<MessagingState>('/admin/messaging/status'),
+      api<AttachmentState>('/admin/attachments/statistics'),
     ]),
   )
   const events = useRequest(
@@ -67,7 +75,7 @@ export function MiddlewarePage() {
       api<PageResult<Event>>('/admin/messaging/events' + query({ status, route, page, size: 20 })),
     [status, route, page],
   )
-  const [storage, search, mq] = overview.data || []
+  const [storage, search, mq, attachments] = overview.data || []
   function refresh() {
     overview.refresh()
     events.refresh()
@@ -95,7 +103,7 @@ export function MiddlewarePage() {
   }
   return (
     <>
-      <PageHeader title="中间件运行中心" description="统一查看对象存储、全文索引和消息投递状况。" />
+      <PageHeader title="中间件运行中心" />
       <div className="row-actions">
         <button className="button secondary" onClick={refresh}>
           <RefreshCw size={16} /> 刷新状态
@@ -122,8 +130,18 @@ export function MiddlewarePage() {
                 <b>{storage?.files}</b>
               </div>
               <div>
+                <span>任务附件 / 成果附件</span>
+                <b>
+                  {attachments?.taskMaterials ?? 0} / {attachments?.submissionFiles ?? 0}
+                </b>
+              </div>
+              <div>
+                <span>工单附件</span>
+                <b>{attachments?.ticketFiles ?? 0}</b>
+              </div>
+              <div>
                 <span>待清理对象</span>
-                <b>{storage?.pendingDeletes}</b>
+                <b>{(storage?.pendingDeletes ?? 0) + (attachments?.pendingDeletes ?? 0)}</b>
               </div>
             </div>
           </section>
@@ -185,13 +203,14 @@ export function MiddlewarePage() {
           </section>
         </div>
       </LoadState>
-      <section className="panel middleware-flow">
-        <Activity size={22} />
-        <div>
-          <h2>事务消息运行轨迹</h2>
-          <p>业务事务 → Outbox 待投递 → RabbitMQ 发布确认 → 消费者执行业务 → 消费确认</p>
-        </div>
-      </section>
+      <div className="section-heading">
+        <HeadingWithHelp
+          label="消息投递流程"
+          help="业务事务写入 Outbox，由 RabbitMQ 发布确认；消费者完成业务操作后标记已消费。失败消息支持重投。"
+        >
+          事务消息运行轨迹
+        </HeadingWithHelp>
+      </div>
       <div className="filter-panel inline-filter">
         <select
           value={route}

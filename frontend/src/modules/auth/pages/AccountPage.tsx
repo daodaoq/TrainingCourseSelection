@@ -5,6 +5,7 @@ import type { Profile } from '../../../shared/types'
 import { LoadState, Modal, PageHeader, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
 import { useAuth } from '../context/AuthContext'
+import { AvatarEditor } from '../components/AvatarEditor'
 
 interface AccountProfile {
   user: Profile
@@ -69,11 +70,11 @@ export function AccountPage() {
   }
   return (
     <>
-      <PageHeader title="个人设置" description="管理个人资料、学习目标和账号安全。" />
+      <PageHeader title="个人设置" />
       <LoadState {...r} retry={r.refresh}>
         <div className="account-grid">
           <section className="panel account-profile-panel">
-            <span className="avatar account-big-avatar">{r.data?.user.displayName[0]}</span>
+            <AvatarEditor />
             <h2>{r.data?.user.displayName}</h2>
             <p>@{r.data?.user.username}</p>
             <span className="badge open">
@@ -98,7 +99,6 @@ export function AccountPage() {
             <div className="panel-heading">
               <div>
                 <h2>个人资料</h2>
-                <p>完善学习目标，获得更适合的服务。</p>
               </div>
               <UserRound size={21} />
             </div>

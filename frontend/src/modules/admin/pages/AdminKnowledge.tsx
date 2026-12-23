@@ -56,7 +56,7 @@ export function AdminKnowledge() {
     <>
       <PageHeader
         title="官方知识库管理"
-        description="维护向全体学员开放的官方培训指南，并同步维护 Qdrant 向量和 Elasticsearch 关键词索引。"
+        description="官方资料向全部学员开放，发布或删除后同步更新向量与关键词索引。"
         action={
           <button
             className="button primary"

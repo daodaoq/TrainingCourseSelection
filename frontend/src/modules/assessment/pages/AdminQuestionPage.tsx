@@ -104,7 +104,7 @@ export function AdminQuestionPage() {
     <>
       <PageHeader
         title="考试题库"
-        description="维护课程题目、题型、标准答案和知识点解析。"
+
         action={
           <button className="button primary" onClick={() => edit()}>
             <Plus size={18} /> 新增题目

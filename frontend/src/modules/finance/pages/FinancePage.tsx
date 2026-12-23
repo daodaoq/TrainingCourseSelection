@@ -1,3 +1,5 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
+import { IconTile } from '../../../shared/IconTile'
 import { ArrowDownLeft, ArrowUpRight, Eye, FileText, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { AdminTable } from '../../../shared/AdminTable'
@@ -42,9 +44,13 @@ export function FinancePage() {
     <div className="finance-space">
       <header className="finance-heading">
         <div>
-          <span className="workspace-kicker">MY STATEMENT</span>
-          <h1>我的账单与发票</h1>
-          <p>培训缴费、退款明细与发票审核记录。</p>
+          <HeadingWithHelp
+            as="h1"
+            label="模拟账单说明"
+            help="全部费用均为实训模拟交易，电子凭证仅用于教学演示，不具备真实税务效力。"
+          >
+            我的账单与发票
+          </HeadingWithHelp>
         </div>
         <button
           className="button primary"
@@ -60,27 +66,31 @@ export function FinancePage() {
       <LoadState {...overview} retry={overview.refresh}>
         <div className="finance-balance">
           <div className="finance-balance-primary">
-            <Wallet size={25} />
+            <IconTile size="large">
+              <Wallet size={22} />
+            </IconTile>
             <span>实际培训费用</span>
             <strong>{money(d?.summary.netRevenue || 0)}</strong>
             <small>模拟账单累计金额</small>
           </div>
           <div className="finance-balance-secondary">
             <div>
-              <ArrowUpRight size={22} />
+              <IconTile tone="green" size="medium">
+                <ArrowUpRight size={20} />
+              </IconTile>
               <span>累计缴费</span>
               <strong>{money(d?.summary.totalPayment || 0)}</strong>
             </div>
             <div>
-              <ArrowDownLeft size={22} />
+              <IconTile tone="amber" size="medium">
+                <ArrowDownLeft size={20} />
+              </IconTile>
               <span>累计退款</span>
               <strong>{money(d?.summary.totalRefund || 0)}</strong>
             </div>
           </div>
         </div>
-        <div className="notice">
-          全部费用均为实训模拟交易，开具的电子凭证仅用于教学演示，不具备真实税务效力。
-        </div>
+
         <div className="service-tabs finance-tabs">
           <button
             className={'service-tab ' + (tab === 'transactions' ? 'selected' : '')}
@@ -170,6 +180,7 @@ export function FinancePage() {
       {apply && (
         <Modal
           title="申请模拟电子发票"
+          help="发票金额以实际模拟缴费金额为准，申请需教务审核。"
           onClose={() => setApply(false)}
           footer={
             <>
@@ -223,7 +234,6 @@ export function FinancePage() {
             接收邮箱
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
-          <div className="notice">发票金额以实际模拟缴费金额为准，申请需教务审核。</div>
         </Modal>
       )}
       {detail && (

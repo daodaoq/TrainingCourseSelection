@@ -1,4 +1,5 @@
-import { AlertCircle, ArrowRight, CalendarDays, Clock3, ListOrdered, Users } from 'lucide-react'
+import { HeadingWithHelp } from '../../../shared/HelpTip'
+import { ArrowRight, Clock3, ListOrdered, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, dateTime, message, post } from '../../../shared/api'
@@ -34,43 +35,19 @@ export function WaitlistPage() {
     <div className="queue-space">
       <header className="queue-heading">
         <div>
-          <span className="workspace-kicker">WAITLIST</span>
-          <h1>候补中心</h1>
-          <p>满班时也有机会，按加入顺序等待学位。</p>
+          <HeadingWithHelp
+            as="h1"
+            label="候补规则"
+            help="按加入时间顺序排队。有学位后会收到站内通知，领取资格保留 24 小时；领取后生成待缴费订单。"
+          >
+            候补中心
+          </HeadingWithHelp>
         </div>
         <Link className="button secondary" to="/classes">
           查看开班计划 <ArrowRight size={16} />
         </Link>
       </header>
       <div className="queue-overview">
-        <div className="queue-process">
-          <h3>候补流程</h3>
-          <div className="queue-steps">
-            <div>
-              <span>
-                <ListOrdered size={20} />
-              </span>
-              <strong>加入候补</strong>
-              <small>按时间顺序排队</small>
-            </div>
-            <ArrowRight className="queue-step-arrow" size={19} />
-            <div>
-              <span>
-                <Users size={20} />
-              </span>
-              <strong>领取学位</strong>
-              <small>有余位后限时 24 小时</small>
-            </div>
-            <ArrowRight className="queue-step-arrow" size={19} />
-            <div>
-              <span>
-                <CalendarDays size={20} />
-              </span>
-              <strong>完成报名</strong>
-              <small>生成待缴费订单</small>
-            </div>
-          </div>
-        </div>
         <div className="queue-counts">
           <div>
             <span>候补记录</span>
@@ -89,7 +66,6 @@ export function WaitlistPage() {
       <div className="section-heading">
         <div>
           <h2>我的候补记录</h2>
-          <p>实时查看排队顺序和领取状态。</p>
         </div>
         <button className="button secondary" onClick={r.refresh}>
           刷新状态
@@ -136,15 +112,6 @@ export function WaitlistPage() {
                   )}
                 </div>
                 <div className="order-bottom">
-                  <span>
-                    {e.status === 'WAITING'
-                      ? '等待学位，获得资格后会收到站内通知。'
-                      : e.status === 'OFFERED'
-                        ? '学位已经为候补队列开放，请尽快领取。'
-                        : e.status === 'FULFILLED'
-                          ? '已成功领取学位，前往报名订单查看。'
-                          : '该候补记录已结束。'}
-                  </span>
                   <div className="button-group">
                     {['WAITING', 'OFFERED'].includes(e.status) && (
                       <button
@@ -174,7 +141,7 @@ export function WaitlistPage() {
           </div>
         ) : (
           <div className="panel">
-            <Empty title="暂无候补记录" detail="当班级学位已满时，可以在开班计划中加入候补。" />
+            <Empty title="暂无候补记录" />
           </div>
         )}
       </LoadState>

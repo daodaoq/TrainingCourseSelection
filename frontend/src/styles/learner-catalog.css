@@ -5,7 +5,7 @@
   align-items: center;
   position: relative;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 19px;
   min-height: 173px;
@@ -44,7 +44,7 @@
   top: 95px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--surface);
   overflow: hidden;
   box-shadow: var(--shadow);
 }
@@ -117,12 +117,12 @@
   flex: 1;
   min-height: 48px;
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--surface);
 }
 .catalog-search-row select {
   font-size: 12px;
   min-height: 47px;
-  background: #ffffff;
+  background: var(--surface);
 }
 .catalog-results-heading {
   display: flex;
@@ -153,7 +153,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 15px;
   box-shadow: var(--shadow);
   transition:
@@ -299,7 +299,7 @@
   gap: 18px;
   padding: 24px 28px;
   margin-bottom: 20px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
@@ -357,7 +357,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
 }
 .schedule-filter .search-input {
   flex: 1;
@@ -501,7 +501,7 @@
   display: flex;
   gap: 22px;
   padding: 14px 19px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   margin-bottom: 15px;
@@ -516,7 +516,7 @@
 }
 .detail-content-block {
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 14px;
   padding: 23px;
   margin-bottom: 15px;
@@ -574,7 +574,7 @@
   flex-direction: column;
   gap: 13px;
   border: 1px solid #e1e1e1;
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 16px;
   padding: 23px;
   position: sticky;

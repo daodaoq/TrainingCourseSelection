@@ -29,7 +29,7 @@ public class AssistantFacadeImpl implements AssistantFacade {
 
     @Override
     public AssistantWorkspace workspace(long studentId) {
-        return new AssistantWorkspace(assistant.status(), conversations.list(studentId));
+        return new AssistantWorkspace(assistant.status(studentId), conversations.list(studentId));
     }
 
     @Override

@@ -1,3 +1,4 @@
+import { HeadingWithHelp } from '../../../shared/HelpTip'
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -5,7 +6,6 @@ import {
   Check,
   ChevronRight,
   ClipboardList,
-  Clock3,
   RotateCcw,
   Wallet,
 } from 'lucide-react'
@@ -15,6 +15,7 @@ import { api, date, dateTime, message, money, post, query } from '../../../share
 import { Pagination, type PageResult } from '../../../shared/Pagination'
 import type { Order, TrainingClass } from '../../../shared/types'
 import { Badge, CourseIcon, Empty, LoadState, Modal, useToast } from '../../../shared/ui'
+import { IconTile } from '../../../shared/IconTile'
 import { useRequest } from '../../../shared/useRequest'
 type OrderCenter = {
   totalOrders: number
@@ -90,9 +91,13 @@ export function OrdersPage() {
     <div className="orders-page">
       <header className="orders-heading">
         <div>
-          <span className="workspace-kicker">MY ENROLLMENT</span>
-          <h1>我的报名</h1>
-          <p>查看报名记录，办理缴费、转班与退费。</p>
+          <HeadingWithHelp
+            as="h1"
+            help="待缴费订单保留学位 48 小时。符合条件的已缴费订单可在线转班或模拟退费。"
+            label="报名规则"
+          >
+            我的报名
+          </HeadingWithHelp>
         </div>
         <Link className="button primary" to="/courses">
           浏览课程 <ChevronRight size={17} />
@@ -102,7 +107,10 @@ export function OrdersPage() {
         <aside className="orders-rail">
           <section className="orders-wallet">
             <span>
-              <Wallet size={18} /> 培训报名账户
+              <IconTile size="medium">
+                <Wallet size={18} />
+              </IconTile>{' '}
+              培训报名账户
             </span>
             <small>累计已缴金额</small>
             <strong>{money(r.data?.paidAmount || 0)}</strong>
@@ -120,24 +128,9 @@ export function OrdersPage() {
               查看账单与发票 <ChevronRight size={15} />
             </Link>
           </section>
-          <section className="orders-help">
-            <h3>办理指南</h3>
-            <div>
-              <Clock3 size={17} />
-              <p>待缴费订单将为你保留学位 48 小时。</p>
-            </div>
-            <div>
-              <ArrowLeftRight size={17} />
-              <p>符合条件的订单可在线转班。</p>
-            </div>
-            <div>
-              <RotateCcw size={17} />
-              <p>符合规则的订单可申请模拟退费。</p>
-            </div>
-            <Link className="text-link" to="/assistant">
-              咨询报名助手 <ChevronRight size={15} />
-            </Link>
-          </section>
+          <Link className="text-link order-assistant-link" to="/assistant">
+            咨询报名助手 <ChevronRight size={15} />
+          </Link>
         </aside>
         <section className="order-workspace-main">
           <div className="order-section-title">
@@ -181,7 +174,10 @@ export function OrdersPage() {
                   >
                     <div className="order-top">
                       <span>
-                        <ClipboardList size={16} /> 订单号：{o.orderNo}
+                        <IconTile>
+                          <ClipboardList size={14} />
+                        </IconTile>{' '}
+                        订单号：{o.orderNo}
                       </span>
                       <span>{dateTime(o.createdAt)}</span>
                       <Badge status={o.status} />
@@ -197,7 +193,9 @@ export function OrdersPage() {
                             {o.className} · {o.format}
                           </p>
                           <small>
-                            <CalendarDays size={14} />
+                            <IconTile>
+                              <CalendarDays size={14} />
+                            </IconTile>
                             {date(o.startDate)} 开课 · {o.instructor}
                           </small>
                         </div>

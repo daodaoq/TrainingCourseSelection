@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/assistant")
+@RequestMapping({"/api/assistant", "/api/admin/assistant", "/api/teacher/assistant"})
 public class AssistantController {
     private final AssistantService assistant;
     private final AssistantFacade facade;
@@ -28,8 +28,8 @@ public class AssistantController {
     }
 
     @GetMapping("/status")
-    public AssistantStatus status() {
-        return assistant.status();
+    public AssistantStatus status(@RequestAttribute("studentId") long accountId) {
+        return assistant.status(accountId);
     }
 
     @GetMapping("/workspace")

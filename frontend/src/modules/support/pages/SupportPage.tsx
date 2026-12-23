@@ -6,6 +6,9 @@ import type { Favorite, Notice, Ticket } from '../../../shared/extendedTypes'
 import type { Order } from '../../../shared/types'
 import { CourseCard, Empty, LoadState, Modal, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
+import { FilePicker } from '../../../shared/FilePicker'
+import { attachmentApi, uploadAttachments } from '../../attachment/api'
+import { AttachmentList } from '../../attachment/components/AttachmentList'
 import { TicketBadge } from '../components/TicketBadge'
 import { ChatIllustration } from '../../../shared/illustrations/ChatIllustration'
 
@@ -30,21 +33,37 @@ export function SupportPage() {
     [orderId, setOrderId] = useState(''),
     [selected, setSelected] = useState<number>(),
     [reply, setReply] = useState(''),
+    [createFiles, setCreateFiles] = useState<File[]>([]),
+    [replyFiles, setReplyFiles] = useState<File[]>([]),
     [busy, setBusy] = useState(false)
   const favorites = r.data?.favorites || []
   const tickets = r.data?.tickets || []
   const notices = r.data?.notifications || []
   const orders = r.data?.orders || []
   const ticket = tickets.find((t) => t.id === selected)
+  const attachmentRequest = useRequest(
+    () => (ticket ? attachmentApi.ticket('/attachments', ticket.id) : Promise.resolve([])),
+    [ticket?.id, ticket?.messages.length, ticket?.updatedAt],
+  )
+  const attachments =
+    attachmentRequest.loading || attachmentRequest.error ? [] : attachmentRequest.data || []
   async function create() {
     setBusy(true)
     try {
-      await post('/support/tickets', {
-        title,
-        category,
-        content,
-        orderId: orderId ? +orderId : undefined,
-      })
+      const created = await uploadAttachments<Ticket>(
+        '/attachments/tickets',
+        {
+          title,
+          category,
+          content,
+          orderId: orderId ? +orderId : undefined,
+        },
+        createFiles,
+      )
+      setSelected(created.id)
+      setCreateFiles([])
+      setReplyFiles([])
+      setReply('')
       setNewTicket(false)
       setTitle('')
       setContent('')
@@ -58,10 +77,16 @@ export function SupportPage() {
     }
   }
   async function sendReply() {
-    if (!ticket || !reply.trim()) return
+    if (!ticket || (!reply.trim() && !replyFiles.length)) return
     setBusy(true)
     try {
-      await post('/support/tickets/' + ticket.id + '/reply', { content: reply })
+      await uploadAttachments(
+        '/attachments/tickets/' + ticket.id + '/reply',
+        { content: reply },
+        replyFiles,
+      )
+      setReplyFiles([])
+      attachmentRequest.refresh()
       setReply('')
       r.refresh()
       toast('回复已发送')
@@ -98,9 +123,7 @@ export function SupportPage() {
     <div className="support-space">
       <header className="support-space-heading">
         <div>
-          <span className="workspace-kicker">STUDENT SUPPORT</span>
           <h1>学员服务中心</h1>
-          <p>有问题随时咨询，也可在这里查看通知与收藏。</p>
         </div>
         <button className="button primary" onClick={() => setNewTicket(true)}>
           <Plus size={18} /> 提交咨询
@@ -127,8 +150,7 @@ export function SupportPage() {
           </div>
           <div className="support-aside-art">
             <ChatIllustration />
-            <h3>需要帮助？</h3>
-            <p>可以提交工单，也可以向 AI 助手咨询常见培训问题。</p>
+
             <Link className="button secondary" to="/assistant">
               咨询 AI 助手
             </Link>
@@ -167,7 +189,6 @@ export function SupportPage() {
                 <div className="panel-heading">
                   <div>
                     <h2>站内通知</h2>
-                    <p>报名、候补、教学和工单动态</p>
                   </div>
                   <button className="button secondary" onClick={() => mark()}>
                     <CheckCheck size={17} /> 全部已读
@@ -220,6 +241,7 @@ export function SupportPage() {
                         onClick={() => {
                           setSelected(t.id)
                           setReply('')
+                          setReplyFiles([])
                         }}
                       >
                         <div>
@@ -258,9 +280,16 @@ export function SupportPage() {
                               <small>{dateTime(m.createdAt)}</small>
                             </div>
                             <p>{m.content}</p>
+                            <AttachmentList
+                              base="/attachments"
+                              files={attachments.filter((file) => file.targetId === m.id)}
+                            />
                           </article>
                         ))}
                       </div>
+                      {attachmentRequest.error && (
+                        <p className="notice">{attachmentRequest.error}</p>
+                      )}
                       <div className="ticket-reply">
                         <textarea
                           rows={3}
@@ -273,9 +302,10 @@ export function SupportPage() {
                           }
                           maxLength={5000}
                         />
+                        <FilePicker files={replyFiles} onChange={setReplyFiles} disabled={busy} />
                         <button
                           className="button primary"
-                          disabled={busy || !reply.trim()}
+                          disabled={busy || (!reply.trim() && !replyFiles.length)}
                           onClick={sendReply}
                         >
                           <Send size={16} /> 发送回复
@@ -302,7 +332,7 @@ export function SupportPage() {
               </button>
               <button
                 className="button primary"
-                disabled={busy || !title.trim() || !content.trim()}
+                disabled={busy || !title.trim() || (!content.trim() && !createFiles.length)}
                 onClick={create}
               >
                 提交工单
@@ -348,6 +378,7 @@ export function SupportPage() {
               placeholder="请描述你遇到的问题"
             />
           </label>
+          <FilePicker files={createFiles} onChange={setCreateFiles} disabled={busy} />
         </Modal>
       )}
     </div>

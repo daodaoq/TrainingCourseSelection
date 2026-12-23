@@ -1,4 +1,4 @@
-import { ClipboardCheck, Database, ShieldCheck, Sparkles, Timer } from 'lucide-react'
+import { ClipboardCheck, Database, Sparkles, Timer } from 'lucide-react'
 import { api } from '../../../shared/api'
 import type { AiMetrics } from '../../../shared/extendedTypes'
 import { LoadState, PageHeader } from '../../../shared/ui'
@@ -18,7 +18,7 @@ export function AdminAI() {
     <>
       <PageHeader
         title="AI 与 RAG 运行分析"
-        description="汇总最近 7 天的模型、工具和向量检索指标。保护学员隐私，仅展示聚合数据。"
+        description="统计最近 7 天的聚合指标；不展示学员聊天正文或私有知识文档。"
       />
       <LoadState {...r} retry={r.refresh}>
         <div className="stats-grid">
@@ -39,7 +39,6 @@ export function AdminAI() {
             <div className="panel-heading">
               <div>
                 <h2>智能对话模式</h2>
-                <p>实际请求模式统计</p>
               </div>
             </div>
             <div className="metric-block">
@@ -115,7 +114,6 @@ export function AdminAI() {
         <div className="section-heading">
           <div>
             <h2>工具调用排行榜</h2>
-            <p>按调用次数排序，可用于观察高频功能和异常情况。</p>
           </div>
         </div>
         <Table
@@ -138,9 +136,6 @@ export function AdminAI() {
             </tr>
           ))}
         </Table>
-        <div className="notice">
-          <ShieldCheck size={18} /> 运营分析不展示学员私有聊天正文或知识文档。
-        </div>
       </LoadState>
     </>
   )

@@ -43,8 +43,7 @@ export function LearningSpotlight({ records }: { records: Learning[] }) {
         <>
           <div className="home-current-empty">
             <GraduationCap size={44} strokeWidth={1.2} />
-            <h3>开启你的第一门课程</h3>
-            <p>报名后在这里查看学习进度。</p>
+            <h3>暂无学习记录</h3>
           </div>
           <Link className="home-spotlight-action" to="/courses">
             探索课程 <ArrowRight size={18} />

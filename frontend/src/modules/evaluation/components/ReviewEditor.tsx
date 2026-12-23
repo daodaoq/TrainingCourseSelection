@@ -56,6 +56,7 @@ export function ReviewEditor({
   return (
     <Modal
       title={initial ? '修改课程评价' : '提交课程评价'}
+      help="请依据真实学习体验评分。评价审核通过后公开，重新编辑时将再次审核。匿名公开时仅教务可见身份。"
       onClose={onClose}
       footer={
         <>
@@ -74,9 +75,6 @@ export function ReviewEditor({
       }
     >
       <form id="course-review-form" className="admin-form" onSubmit={submit}>
-        <p className="muted">
-          请根据你的真实学习体验评分。评价审核通过后公开，重新编辑时将再次审核。
-        </p>
         <div className="review-editor-ratings">
           {ratingFields.map(([key, label]) => (
             <div className="review-rating-field" key={key}>
@@ -118,7 +116,6 @@ export function ReviewEditor({
           />{' '}
           匿名公开评价
         </label>
-        <p className="muted">开启匿名后，其他学员及讲师看不到你的身份，教务仍可进行审核。</p>
       </form>
     </Modal>
   )

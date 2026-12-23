@@ -23,6 +23,14 @@ public class DatabaseSchemaUpgrade implements InitializingBean {
     @Override
     public void afterPropertiesSet() {
         ensureColumn(
+                "ai_conversation",
+                "role_scope",
+                "ALTER TABLE ai_conversation ADD COLUMN role_scope VARCHAR(20) NOT NULL DEFAULT 'STUDENT'");
+        ensureColumn(
+                "student",
+                "avatar_version",
+                "ALTER TABLE student ADD COLUMN avatar_version VARCHAR(36) NULL");
+        ensureColumn(
                 "knowledge_import_job",
                 "file_id",
                 "ALTER TABLE knowledge_import_job ADD COLUMN file_id BIGINT NULL");

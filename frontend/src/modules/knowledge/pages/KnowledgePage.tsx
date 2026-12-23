@@ -1,3 +1,5 @@
+import { HelpTip, HeadingWithHelp } from '../../../shared/HelpTip'
+import { IconTile } from '../../../shared/IconTile'
 import {
   ArrowRight,
   BookOpen,
@@ -6,7 +8,6 @@ import {
   Layers,
   Plus,
   Search,
-  ShieldCheck,
   Trash2,
 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
@@ -81,16 +82,19 @@ export function KnowledgePage() {
     <div className="knowledge-space">
       <header className="knowledge-intro">
         <div>
-          <span className="workspace-kicker">KNOWLEDGE LIBRARY</span>
           <h1>RAG 知识库</h1>
-          <p>收集课程规则与自己的学习资料，使用语义检索快速找到有用内容。</p>
+
           <div className="knowledge-inline-metrics">
             <span>
-              <FileText size={17} />
+              <IconTile size="medium">
+                <FileText size={17} />
+              </IconTile>
               <b>{status?.documents || 0}</b> 份文档
             </span>
             <span>
-              <Layers size={17} />
+              <IconTile size="medium" tone="green">
+                <Layers size={17} />
+              </IconTile>
               <b>{status?.chunks || 0}</b> 个分块
             </span>
           </div>
@@ -106,8 +110,10 @@ export function KnowledgePage() {
             <Database size={24} />
           </div>
           <div>
-            <strong>{status?.embedding}</strong>
-            <p>集合：{status?.collection}</p>
+            <div className="inline-help">
+              <strong>{status?.embedding}</strong>
+              <HelpTip label="向量索引集合">集合：{status?.collection}</HelpTip>
+            </div>
           </div>
           <span className={'badge ' + (status?.ready ? 'open' : 'pending')}>
             <span className="badge-dot" />
@@ -119,8 +125,9 @@ export function KnowledgePage() {
             <section className="panel">
               <div className="panel-heading">
                 <div>
-                  <h2>知识文档</h2>
-                  <p>官方资料与个人导入资料</p>
+                  <HeadingWithHelp help="官方文档只读，个人文档仅本人可见。" label="文档权限说明">
+                    知识文档
+                  </HeadingWithHelp>
                 </div>
                 <span className="tag">{docs.length} 份</span>
               </div>
@@ -153,19 +160,22 @@ export function KnowledgePage() {
                   <Empty title="还没有知识文档" />
                 )}
               </div>
-              <div className="knowledge-note">
-                <ShieldCheck size={17} /> 官方文档只读，个人文档仅对当前账号可见。
-              </div>
             </section>
             <DocumentImportPanel onImported={r.refresh} />
           </div>
           <section className="panel knowledge-query-panel">
             <div className="panel-heading">
               <div>
-                <h2>混合检索测试</h2>
-                <p>输入问题，查看 Qdrant 实际召回片段</p>
+                <HeadingWithHelp
+                  label="混合检索说明"
+                  help="同时使用关键词和向量召回，去重后按 RRF 排名融合。某一路服务暂不可用时，使用其余可用通道。"
+                >
+                  混合检索测试
+                </HeadingWithHelp>
               </div>
-              <Search size={21} className="accent" />
+              <IconTile size="medium">
+                <Search size={19} />
+              </IconTile>
             </div>
             <form className="knowledge-search" onSubmit={search}>
               <div className="search-input">
@@ -227,7 +237,7 @@ export function KnowledgePage() {
             ) : (
               <div className="search-placeholder">
                 <BookOpen size={36} strokeWidth={1.3} />
-                <p>尝试搜索报名、转班、退款或学习规则。</p>
+                <p>请输入检索关键词</p>
               </div>
             )}
           </section>
@@ -258,9 +268,6 @@ export function KnowledgePage() {
             </>
           }
         >
-          <div className="notice">
-            在此直接粘贴文本（最大 20,000 字符）；需要保留原始文件时请使用文件导入面板。
-          </div>
           <label className="field-label">
             文档标题{' '}
             <input
@@ -280,7 +287,10 @@ export function KnowledgePage() {
             />
           </label>
           <label className="field-label">
-            文档正文{' '}
+            <span className="inline-help">
+              文档正文{' '}
+              <HelpTip label="文本导入限制">文本最大 20,000 字符。保留原件请使用文件导入。</HelpTip>
+            </span>
             <textarea
               rows={7}
               value={body}
@@ -302,7 +312,9 @@ export function KnowledgePage() {
           }
         >
           <div className="notice">
-            <FileText size={17} />
+            <IconTile size="medium">
+              <FileText size={17} />
+            </IconTile>
             {preview.source} · {preview.chunks} 个分块 · {date(preview.createdAt)}
           </div>
           <div className="doc-body">{preview.body}</div>

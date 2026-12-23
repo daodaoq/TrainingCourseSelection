@@ -28,6 +28,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../modules/auth/context/AuthContext'
 import { api } from './api'
 import { Logo } from './ui'
+import { Avatar } from './Avatar'
 
 const primaryNav = [
   { to: '/', label: '学习首页', icon: LayoutDashboard },
@@ -45,6 +46,7 @@ const secondaryNav = [
   { to: '/finance', label: '账单与发票', icon: Wallet },
   { to: '/support', label: '学员服务', icon: LifeBuoy },
   { to: '/knowledge', label: 'RAG 知识库', icon: Database },
+  { to: '/resources', label: '课程资源', icon: BookOpenCheck },
   { to: '/files', label: '学习资料库', icon: HardDrive },
   { to: '/order-events', label: '报名动态', icon: Activity },
   { to: '/account', label: '个人设置', icon: Settings },
@@ -138,7 +140,7 @@ export function Layout() {
             </button>
             <div className="account-wrap">
               <button className="account-button" onClick={() => setAccount(!account)}>
-                <span className="avatar">{user?.displayName.slice(0, 1)}</span>
+                <Avatar user={user} />
                 <span className="account-name">
                   <strong>{user?.displayName}</strong>
                   <small>学习学员</small>

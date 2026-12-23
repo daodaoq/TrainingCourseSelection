@@ -1,0 +1,77 @@
+.file-picker {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px dashed var(--primary-border);
+  border-radius: 12px;
+  background: var(--primary-soft);
+}
+.file-picker.dragging {
+  border-color: var(--primary);
+}
+.file-picker-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.file-picker-toolbar small,
+.picked-file small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.file-picker-button {
+  background: var(--surface, #fff);
+  color: var(--primary);
+}
+.picked-file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 9px;
+  background: var(--surface, #fff);
+  min-width: 0;
+}
+.file-picker-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 8px;
+}
+.file-picker-name {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.file-picker-name strong {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-picker-error {
+  color: #a52c39;
+}
+.attachment-list,
+.attachment-section {
+  display: grid;
+  gap: 8px;
+  margin: 9px 0;
+}
+.ticket-message .attachment-list {
+  display: grid;
+  align-items: stretch;
+  max-width: 100%;
+}
+.file-picker input[hidden] {
+  display: none !important;
+}

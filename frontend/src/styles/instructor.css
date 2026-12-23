@@ -4,7 +4,7 @@
   color: #343434;
 }
 .teacher-topbar {
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid #ececec;
   position: sticky;
   top: 0;
@@ -73,7 +73,7 @@
   position: absolute;
   top: 48px;
   right: 0;
-  background: white;
+  background: var(--surface);
   min-width: 156px;
   border: 1px solid #ececec;
   border-radius: 10px;
@@ -88,7 +88,7 @@
   align-items: center;
   gap: 8px;
   padding: 11px;
-  background: white;
+  background: var(--surface);
   border: 0;
   color: #505050;
   cursor: pointer;

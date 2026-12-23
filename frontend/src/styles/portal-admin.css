@@ -4,7 +4,7 @@
   background: #f7f7f7;
 }
 .student-header {
-  background: #fff;
+  background: var(--surface);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -325,7 +325,7 @@
     top: 68px;
     left: 0;
     right: 0;
-    background: #fff;
+    background: var(--surface);
     flex-direction: column;
     align-items: stretch;
     height: auto;
@@ -428,16 +428,4 @@
   .admin-table td {
     padding: 13px 11px;
   }
-}
-.admin-login .login-aside {
-  background:
-    radial-gradient(ellipse at 70% 65%, #ececec 0%, transparent 65%),
-    linear-gradient(145deg, #ececec, #ececec);
-}
-.admin-login .login-story h1 span {
-  color: #7a7a7a;
-}
-.admin-login .login-kicker {
-  background: #ececec;
-  color: #7a7a7a;
 }

@@ -33,7 +33,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 11px;
 }
@@ -61,7 +61,7 @@
   align-items: start;
 }
 .classroom-sidebar {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   overflow: hidden;
@@ -144,7 +144,7 @@
 .support-navigation {
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
   padding: 13px;
   position: sticky;
@@ -164,7 +164,7 @@
 .support-navigation .service-tab {
   justify-content: flex-start;
   border-color: transparent;
-  background: #fff;
+  background: var(--surface);
   padding: 11px 12px;
   text-align: left;
   border-radius: 8px;
@@ -220,7 +220,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 24px 29px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   margin-bottom: 18px;
@@ -240,7 +240,7 @@
   gap: 19px;
   margin: 15px 0;
 }
-.knowledge-inline-metrics span {
+.knowledge-inline-metrics > span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -281,27 +281,29 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
 }
 .finance-balance-primary {
   display: flex;
   flex-direction: column;
   gap: 9px;
   align-items: flex-start;
-  background: linear-gradient(125deg, #303030, #1d1d1d);
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
+  border-right: 1px solid var(--line);
   padding: 23px 29px;
 }
-.finance-balance-primary > span {
+.finance-balance-primary > span:not(.icon-tile) {
   font-size: 13px;
-  color: #eaeaea;
+  color: var(--muted);
 }
 .finance-balance-primary strong {
+  color: var(--primary);
   font-size: 36px;
   letter-spacing: -0.8px;
 }
 .finance-balance-primary small {
-  color: #e8e8e8;
+  color: var(--muted);
   font-size: 11px;
 }
 .finance-balance-secondary {
@@ -346,7 +348,7 @@
   padding: 23px 25px;
   border: 1px solid var(--line);
   border-radius: 15px;
-  background: #fff;
+  background: var(--surface);
   margin-bottom: 21px;
 }
 .exam-intro > .exam-intro-art {
@@ -372,12 +374,12 @@
 }
 .exam-workspace {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
 .exam-rules-rail {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 19px;
@@ -428,12 +430,12 @@
 }
 .queue-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 17px;
   margin-bottom: 23px;
 }
 .queue-process {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 21px;
@@ -476,6 +478,7 @@
   flex: none;
 }
 .queue-counts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: #f5f5f5;
   border: 1px solid #e4e4e4;
   border-radius: 14px;
@@ -492,7 +495,8 @@
   padding: 8px 0;
 }
 .queue-counts > div:not(:last-child) {
-  border-bottom: 1px solid #e0e0e0;
+  border-right: 1px solid #e0e0e0;
+  padding-right: 15px;
 }
 .queue-counts strong {
   font-size: 24px;
@@ -501,22 +505,14 @@
 .queue-entry {
   border-left: 4px solid #d4d4d4;
 }
+.queue-entry .order-bottom {
+  justify-content: flex-end;
+}
+.queue-entry .order-bottom:not(:has(button, a)) {
+  display: none;
+}
 .queue-entry.offered-entry {
   border-left-color: #8a8a8a;
-}
-.login-line-art {
-  position: absolute;
-  right: 6%;
-  bottom: 7%;
-  width: 29%;
-  opacity: 0.62;
-}
-.login-line-art .line-illustration {
-  max-height: 175px;
-}
-.login-aside .login-credit {
-  position: relative;
-  z-index: 1;
 }
 @media (max-width: 1120px) {
   .classroom-workspace {
@@ -534,7 +530,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .exam-workspace {
-    grid-template-columns: 215px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 15px;
   }
 }
@@ -691,11 +687,15 @@
   .knowledge-inline-metrics b {
     font-size: 16px;
   }
-  .knowledge-inline-metrics span {
+  .knowledge-inline-metrics > span {
     font-size: 10px;
   }
   .finance-balance {
     grid-template-columns: 1fr;
+  }
+  .finance-balance-primary {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
   .finance-balance-primary {
     padding: 19px;
@@ -734,8 +734,8 @@
     gap: 6px;
   }
   .queue-counts > div:not(:last-child) {
-    border-bottom: 0;
     border-right: 1px solid #e0e0e0;
+    padding-right: 0;
   }
   .exam-intro {
     padding: 16px;
@@ -763,9 +763,6 @@
   .exam-rules-rail > div {
     min-width: 110px;
     font-size: 11px;
-  }
-  .login-line-art {
-    display: none;
   }
 }
 
@@ -811,7 +808,7 @@
 }
 .review-journal-summary {
   padding: 20px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   display: grid;

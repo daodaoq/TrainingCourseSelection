@@ -9,7 +9,7 @@ export function AdminLearning() {
   const rows = r.data?.items || []
   return (
     <>
-      <PageHeader title="学习档案" description="跟踪全体学员的课程进度、班级分配和学习状态。" />
+      <PageHeader title="学习档案" />
       <Filter
         value={r.keyword}
         onChange={r.setKeyword}

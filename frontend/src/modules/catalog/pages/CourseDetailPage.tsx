@@ -86,7 +86,6 @@ export function CourseDetailPage() {
                   <a href="#course-reviews">课程评价</a>
                 </nav>
                 <section className="detail-content-block" id="course-introduction">
-                  <span className="workspace-kicker">01 / INTRODUCTION</span>
                   <h2>课程介绍</h2>
                   <p>{data.course.description}</p>
                   <div className="detail-audience">
@@ -98,7 +97,6 @@ export function CourseDetailPage() {
                   </div>
                 </section>
                 <section className="detail-content-block" id="syllabus">
-                  <span className="workspace-kicker">02 / SYLLABUS</span>
                   <h2>教学大纲</h2>
                   <ul className="syllabus">
                     {data.course.syllabus.split('|').map((item, i) => (
@@ -111,15 +109,13 @@ export function CourseDetailPage() {
                   </ul>
                 </section>
                 <section className="detail-content-block detail-plans-block" id="class-plans">
-                  <span className="workspace-kicker">03 / SCHEDULE</span>
                   <h2>开班计划</h2>
-                  <p>选择适合你时间的班级，查看实际剩余学位。</p>
+
                   <ClassCardList classes={data.classes} refresh={request.refresh} />
                 </section>
                 <CourseReviewSection courseId={data.course.id} key={data.course.id} />
               </div>
               <aside className="course-booking-card">
-                <span className="workspace-kicker">ENROLLMENT</span>
                 <h2>课程报名</h2>
                 <span className="muted">培训费用</span>
                 <strong className="course-booking-price">{money(data.course.price)}</strong>
@@ -156,7 +152,6 @@ export function CourseDetailPage() {
               <section className="detail-related">
                 <div className="section-heading">
                   <div>
-                    <span className="workspace-kicker">RELATED COURSES</span>
                     <h2>同类推荐课程</h2>
                   </div>
                   <Link to="/courses" className="text-link">

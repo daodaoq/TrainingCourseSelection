@@ -5,6 +5,7 @@ export interface Profile {
   phone: string
   email: string
   role: 'STUDENT' | 'ADMIN' | 'TEACHER'
+  avatarUrl?: string | null
 }
 export interface Course {
   id: number
