@@ -17,6 +17,8 @@ import type { Order, TrainingClass } from '../../../shared/types'
 import { Badge, CourseIcon, Empty, LoadState, Modal, useToast } from '../../../shared/ui'
 import { IconTile } from '../../../shared/IconTile'
 import { useRequest } from '../../../shared/useRequest'
+import type { OrderChange } from '../changes/types'
+import { ChangeBadge } from '../changes/ChangeBadge'
 type OrderCenter = {
   totalOrders: number
   pendingOrders: number
@@ -29,8 +31,8 @@ type Operation = 'pay' | 'cancel' | 'transfer' | 'refund' | 'detail'
 const labels: Record<Operation, string> = {
   pay: '模拟缴费',
   cancel: '取消报名',
-  transfer: '办理转班',
-  refund: '模拟退费',
+  transfer: '转班申请',
+  refund: '退费申请',
   detail: '订单详情',
 }
 export function OrdersPage() {
@@ -42,16 +44,21 @@ export function OrdersPage() {
     [busy, setBusy] = useState(false),
     [loadingOptions, setLoadingOptions] = useState(false),
     [page, setPage] = useState(1),
-    [keyword, setKeyword] = useState('')
+    [keyword, setKeyword] = useState(''),
+    [reason, setReason] = useState('')
   const r = useRequest(
     () => api<OrderCenter>('/orders/center' + query({ status, page, keyword, size: 8 })),
     [status, page, keyword],
   )
   const toast = useToast()
+  const changes = useRequest(() => api<OrderChange[]>('/orders/changes'))
+  const pending = (changes.data || []).filter((row) => row.status === 'PENDING')
+  const pendingOrder = (id: number) => pending.find((row) => row.orderId === id)
   function open(o: Order, operation: Operation) {
     setChosen(o)
     setOp(operation)
     setTarget(undefined)
+    setReason('')
     setOptions([])
     if (operation === 'transfer') {
       setLoadingOptions(true)
@@ -67,9 +74,10 @@ export function OrdersPage() {
     try {
       await post<Order>(
         '/orders/' + chosen.id + '/' + op,
-        op === 'transfer' ? { classId: target } : undefined,
+        op === 'transfer' ? { classId: target, reason } : op === 'refund' ? { reason } : undefined,
       )
-      toast(labels[op] + '成功')
+      toast(op === 'transfer' || op === 'refund' ? '申请已提交，等待教务审批' : labels[op] + '成功')
+      changes.refresh()
       setChosen(undefined)
       r.refresh()
     } catch (e) {
@@ -93,15 +101,20 @@ export function OrdersPage() {
         <div>
           <HeadingWithHelp
             as="h1"
-            help="待缴费订单保留学位 48 小时。符合条件的已缴费订单可在线转班或模拟退费。"
+            help="待缴费订单保留学位 48 小时。符合条件的已缴费订单可提交转班或退费申请，教务通过后生效。"
             label="报名规则"
           >
             我的报名
           </HeadingWithHelp>
         </div>
-        <Link className="button primary" to="/courses">
-          浏览课程 <ChevronRight size={17} />
-        </Link>
+        <div className="button-group">
+          <Link className="button secondary" to="/orders/changes">
+            变更申请{pending.length > 0 ? ' · ' + pending.length : ''}
+          </Link>
+          <Link className="button primary" to="/courses">
+            浏览课程 <ChevronRight size={17} />
+          </Link>
+        </div>
       </header>
       <div className="orders-desk">
         <aside className="orders-rail">
@@ -236,12 +249,17 @@ export function OrdersPage() {
                             <Wallet size={15} /> 立即缴费
                           </button>
                         )}
-                        {o.canTransfer && (
+                        {pendingOrder(o.id) && (
+                          <Link className="text-link" to="/orders/changes">
+                            <ChangeBadge status="PENDING" />
+                          </Link>
+                        )}
+                        {o.canTransfer && !pendingOrder(o.id) && (
                           <button className="button secondary" onClick={() => open(o, 'transfer')}>
                             <ArrowLeftRight size={15} /> 转班
                           </button>
                         )}
-                        {o.canRefund && (
+                        {o.canRefund && !pendingOrder(o.id) && (
                           <button className="button secondary" onClick={() => open(o, 'refund')}>
                             <RotateCcw size={15} /> 退费
                           </button>
@@ -283,7 +301,11 @@ export function OrdersPage() {
                 <button
                   className="button primary"
                   onClick={confirm}
-                  disabled={busy || (op === 'transfer' && !target)}
+                  disabled={
+                    busy ||
+                    (op === 'transfer' && !target) ||
+                    ((op === 'transfer' || op === 'refund') && !reason.trim())
+                  }
                 >
                   {busy ? '正在处理…' : '确认' + labels[op]}
                 </button>
@@ -350,9 +372,21 @@ export function OrdersPage() {
               <Wallet size={18} /> 模拟缴费，仅用于实训演示，不发生真实资金交易。
             </div>
           )}
-          {op === 'refund' && (
+          {(op === 'transfer' || op === 'refund') && (
+            <label className="field-label">
+              申请原因
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="请简要说明变更原因"
+              />
+            </label>
+          )}
+          {(op === 'transfer' || op === 'refund') && (
             <div className="notice">
-              <AlertCircle size={18} /> 确认后全额模拟退款，释放学位并关闭学习档案。
+              <AlertCircle size={18} /> 提交后等待教务审批，通过后生效。
             </div>
           )}
           {op === 'cancel' && (

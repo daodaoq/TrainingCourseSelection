@@ -1,5 +1,7 @@
 import {
+  AlertTriangle,
   Bell,
+  Route as RouteIcon,
   BookOpenCheck,
   CalendarDays,
   ChevronDown,
@@ -41,6 +43,8 @@ const secondaryNav = [
   { to: '/assessment', label: '考试中心', icon: ClipboardCheck },
   { to: '/waitlist', label: '候补中心', icon: ListOrdered },
   { to: '/learning', label: '学习档案', icon: GraduationCap },
+  { to: '/study-plan', label: 'AI 学习规划', icon: RouteIcon },
+  { to: '/warnings', label: '学习预警', icon: AlertTriangle },
   { to: '/evaluations', label: '我的课程评价', icon: Star },
   { to: '/coupons', label: '优惠券中心', icon: TicketPercent },
   { to: '/finance', label: '账单与发票', icon: Wallet },

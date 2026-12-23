@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   BookOpenCheck,
   ChevronDown,
   GraduationCap,
@@ -42,6 +43,9 @@ export function TeacherLayout() {
             </NavLink>
             <NavLink to="/teacher/resources" onClick={() => setMobile(false)}>
               <FolderOpen size={18} /> 课程资源
+            </NavLink>
+            <NavLink to="/teacher/warnings" onClick={() => setMobile(false)}>
+              <AlertTriangle size={18} /> 学习预警
             </NavLink>
             <NavLink to="/teacher/assistant" onClick={() => setMobile(false)}>
               <Sparkles size={18} /> AI 教学助手

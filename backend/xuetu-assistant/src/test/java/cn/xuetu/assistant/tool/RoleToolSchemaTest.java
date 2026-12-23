@@ -36,4 +36,38 @@ class RoleToolSchemaTest {
         }
         assertEquals(1, ToolCallbacks.from(new StudentResourceTools(1, null, null)).length);
     }
+
+    @Test
+    void displayedCatalogEqualsActualSpringAiDefinitions() {
+        var parent = new BusinessTools(1, null, null, null, null, null);
+        Object[] student = {
+            parent,
+            new ExtendedTools(1, parent, null, null, null, null, null, null),
+            new OperationsTools(1, parent, null, null, null, null, null, null, null),
+            new EvaluationTools(1, parent, null, null, null),
+            new StudentResourceTools(1, parent, null),
+            new LearningGrowthTools(1, parent, null, null, null)
+        };
+        assertCatalog("STUDENT", student);
+        assertCatalog(
+                "ADMIN",
+                new AdminStaffTools(1, null, null, null, null, null, null, null, null),
+                new AdminOperationsTools(1, null, null, null, null));
+        assertCatalog(
+                "TEACHER",
+                new TeacherStaffTools(2, null, null, null, null, null, null),
+                new TeacherWarningTools(2, null, null));
+    }
+
+    private void assertCatalog(String role, Object... tools) {
+        var actual =
+                Arrays.stream(ToolCallbacks.from(tools))
+                        .map(callback -> callback.getToolDefinition().name())
+                        .collect(Collectors.toSet());
+        var listed =
+                RoleToolCatalog.tools(role).stream()
+                        .map(view -> view.name())
+                        .collect(Collectors.toSet());
+        assertEquals(actual, listed);
+    }
 }

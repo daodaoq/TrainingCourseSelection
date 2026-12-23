@@ -5,6 +5,30 @@ import { Login } from './modules/auth/pages/Login'
 import { Layout } from './shared/Layout'
 import { Logo, ToastProvider } from './shared/ui'
 
+const StudentChangesPage = lazy(() =>
+  import('./modules/enrollment/changes/StudentChangesPage').then((m) => ({
+    default: m.StudentChangesPage,
+  })),
+)
+const AdminChangesPage = lazy(() =>
+  import('./modules/enrollment/changes/AdminChangesPage').then((m) => ({
+    default: m.AdminChangesPage,
+  })),
+)
+const StudyPlanPage = lazy(() =>
+  import('./modules/planning/pages/StudyPlanPage').then((m) => ({ default: m.StudyPlanPage })),
+)
+const LearningWarningsPage = lazy(() =>
+  import('./modules/warning/pages/LearningWarningsPage').then((m) => ({
+    default: m.LearningWarningsPage,
+  })),
+)
+const OperationsAnalyticsPage = lazy(() =>
+  import('./modules/analytics/pages/OperationsAnalyticsPage').then((m) => ({
+    default: m.OperationsAnalyticsPage,
+  })),
+)
+
 const DashboardPage = lazy(() =>
   import('./modules/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 )
@@ -201,6 +225,9 @@ function Screen() {
           <Route path="courses" element={<AdminCourses />} />
           <Route path="classes" element={<AdminClasses />} />
           <Route path="orders" element={<AdminOrders />} />
+          <Route path="order-changes" element={<AdminChangesPage />} />
+          <Route path="warnings" element={<LearningWarningsPage />} />
+          <Route path="analytics" element={<OperationsAnalyticsPage />} />
           <Route path="learning" element={<AdminLearning />} />
           <Route path="waitlist" element={<AdminWaitlist />} />
           <Route path="teaching" element={<AdminTeaching />} />
@@ -234,6 +261,7 @@ function Screen() {
           <Route path="account" element={<TeacherAccountPage />} />
           <Route path="assistant" element={<AssistantPage />} />
           <Route path="resources" element={<CourseResourcePage />} />
+          <Route path="warnings" element={<LearningWarningsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/teacher" replace />} />
       </Routes>
@@ -246,6 +274,9 @@ function Screen() {
         <Route path="courses/:id" element={<CourseDetailPage />} />
         <Route path="classes" element={<ClassesPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/changes" element={<StudentChangesPage />} />
+        <Route path="study-plan" element={<StudyPlanPage />} />
+        <Route path="warnings" element={<LearningWarningsPage />} />
         <Route path="files" element={<FileLibraryPage />} />
         <Route path="resources" element={<CourseResourcePage />} />
         <Route path="order-events" element={<OrderActivityPage />} />

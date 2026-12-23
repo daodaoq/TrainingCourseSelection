@@ -56,6 +56,14 @@ export function LearningPage() {
       <header className="records-heading">
         <div>
           <h1>学习档案</h1>
+          <div className="button-group">
+            <Link className="text-link" to="/study-plan">
+              <Target size={15} /> AI 学习规划
+            </Link>
+            <Link className="text-link" to="/warnings">
+              学习预警 <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
         <GrowthIllustration className="record-heading-art" />
       </header>

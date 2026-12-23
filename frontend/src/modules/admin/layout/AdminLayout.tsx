@@ -1,4 +1,6 @@
 import {
+  AlertTriangle,
+  ArrowLeftRight,
   BookOpenCheck,
   CalendarDays,
   ChartNoAxesCombined,
@@ -33,13 +35,20 @@ import { Avatar } from '../../../shared/Avatar'
 import { useAuth } from '../../auth/context/AuthContext'
 
 const groups = [
-  { label: '工作台', items: [{ path: '', label: '教务概览', icon: LayoutDashboard }] },
+  {
+    label: '工作台',
+    items: [
+      { path: '', label: '教务概览', icon: LayoutDashboard },
+      { path: 'analytics', label: '运营数据分析', icon: ChartNoAxesCombined },
+    ],
+  },
   {
     label: '培训业务',
     items: [
       { path: 'courses', label: '课程管理', icon: LibraryBig },
       { path: 'classes', label: '班级管理', icon: CalendarDays },
       { path: 'orders', label: '报名订单', icon: ClipboardList },
+      { path: 'order-changes', label: '转班退费审批', icon: ArrowLeftRight },
       { path: 'order-events', label: '订单轨迹检索', icon: Activity },
       { path: 'waitlist', label: '候补队列', icon: ListOrdered },
     ],
@@ -49,6 +58,7 @@ const groups = [
     items: [
       { path: 'instructors', label: '讲师管理', icon: Users },
       { path: 'learning', label: '学习档案', icon: GraduationCap },
+      { path: 'warnings', label: '学习预警', icon: AlertTriangle },
       { path: 'teaching', label: '教学与作业', icon: BookOpenCheck },
       { path: 'resources', label: '课程资源', icon: HardDrive },
       { path: 'questions', label: '考试题库', icon: FileQuestion },

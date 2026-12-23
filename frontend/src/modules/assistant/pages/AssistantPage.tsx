@@ -32,6 +32,7 @@ import { Modal, useToast } from '../../../shared/ui'
 import { useRequest } from '../../../shared/useRequest'
 import { useAuth } from '../../auth/context/AuthContext'
 import { ChatIllustration } from '../../../shared/illustrations/ChatIllustration'
+import { AssistantToolList } from '../components/AssistantToolList'
 
 type ChatMessage = Turn & Partial<Pick<Reply, 'mode' | 'sources' | 'actions' | 'tools'>>
 const studentSuggestions = [
@@ -46,6 +47,8 @@ const studentSuggestions = [
   { icon: Wallet, text: '查看我的交易流水' },
   { icon: RotateCcw, text: '退费政策是怎样的？' },
   { icon: FileText, text: '查看我已报名的课程资源' },
+  { icon: Sparkles, text: '帮我制定 Python 学习规划，每周 6 小时' },
+  { icon: Bell, text: '查看我的学习预警' },
 ]
 
 const adminSuggestions = [
@@ -55,6 +58,8 @@ const adminSuggestions = [
   { icon: UserRound, text: '查看讲师分配情况' },
   { icon: ClipboardCheck, text: '查看试卷状态及考试人数' },
   { icon: FileText, text: '查看课程资源与发布状态' },
+  { icon: ClipboardList, text: '查看待审批的转班退费申请' },
+  { icon: Database, text: '查看运营数据分析' },
 ]
 const teacherSuggestions = [
   { icon: BookOpen, text: '查看我的授课班级' },
@@ -62,6 +67,7 @@ const teacherSuggestions = [
   { icon: CalendarDays, text: '查看我的教学工作台概览' },
   { icon: FileText, text: '查看班级课程资源' },
   { icon: Sparkles, text: '怎样布置课时作业？' },
+  { icon: Bell, text: '查看我的班级学习预警' },
 ]
 export function AssistantPage() {
   const { user } = useAuth()
@@ -78,6 +84,7 @@ export function AssistantPage() {
         : studentSuggestions
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
+  const [showTools, setShowTools] = useState(false)
   const [busy, setBusy] = useState(false)
   const [conversationId, setConversationId] = useState<number>()
   const [actionState, setActionState] = useState<Record<string, 'loading' | 'done' | 'failed'>>({})
@@ -149,9 +156,12 @@ export function AssistantPage() {
     if (actionState[card.token]) return
     setActionState((s) => ({ ...s, [card.token]: 'loading' }))
     try {
-      await post(endpoint + '/confirm', { token: card.token, conversationId })
+      const outcome = await post<{ message: string }>(endpoint + '/confirm', {
+        token: card.token,
+        conversationId,
+      })
       setActionState((s) => ({ ...s, [card.token]: 'done' }))
-      toast('操作已成功办理')
+      toast(outcome.message)
       setMessages((m) => [
         ...m,
         {
@@ -283,14 +293,26 @@ export function AssistantPage() {
                 <strong>{pageTitle}</strong>
                 <small>
                   <span className="online-dot" /> {model ? 'DeepSeek 已配置' : '本地演示模式'} · RAG
-                  知识增强 · {workspace.data?.status.toolCount || (role === 'STUDENT' ? 51 : 11)}{' '}
-                  个工具
+                  知识增强 · {workspace.data?.status.toolCount ?? '—'} 个工具
                 </small>
               </div>
             </div>
-            <span className="chat-security">
-              <CheckCircle2 size={15} /> 操作需本人确认
-            </span>
+            <div className="assistant-header-actions">
+              <span className="chat-security">
+                <CheckCircle2 size={15} /> 操作需本人确认
+              </span>
+              <button
+                type="button"
+                className="assistant-tools-trigger"
+                title="查看当前角色的可用工具"
+                onClick={() => setShowTools(true)}
+              >
+                <Wrench size={13} /> 工具清单
+              </button>
+            </div>
+            {showTools && (
+              <AssistantToolList endpoint={endpoint} onClose={() => setShowTools(false)} />
+            )}
           </header>
           <div className="chat-scroll" ref={scroll}>
             {!messages.length ? (

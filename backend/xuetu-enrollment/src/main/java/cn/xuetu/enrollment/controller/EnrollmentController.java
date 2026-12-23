@@ -7,8 +7,11 @@ import cn.xuetu.enrollment.dto.CheckoutPreview;
 import cn.xuetu.enrollment.dto.EnrollmentClassRequest;
 import cn.xuetu.enrollment.dto.EnrollmentEligibility;
 import cn.xuetu.enrollment.dto.OrderCenterView;
+import cn.xuetu.enrollment.dto.OrderChangeInput;
 import cn.xuetu.enrollment.dto.OrderView;
+import cn.xuetu.enrollment.entity.OrderChangeRequest;
 import cn.xuetu.enrollment.service.EnrollmentService;
+import cn.xuetu.enrollment.service.OrderChangeService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import java.util.List;
@@ -30,10 +33,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class EnrollmentController {
     private final EnrollmentService service;
     private final OrderFacade facade;
+    private final OrderChangeService changes;
 
-    public EnrollmentController(EnrollmentService service, OrderFacade facade) {
+    public EnrollmentController(
+            EnrollmentService service, OrderFacade facade, OrderChangeService changes) {
         this.service = service;
         this.facade = facade;
+        this.changes = changes;
     }
 
     @GetMapping
@@ -100,16 +106,19 @@ public class EnrollmentController {
     }
 
     @PostMapping("/{id}/transfer")
-    public OrderView transfer(
+    public OrderChangeRequest transfer(
             @RequestAttribute("studentId") long student,
             @PathVariable @Positive long id,
-            @Valid @RequestBody EnrollmentClassRequest request) {
-        return service.transfer(student, id, request.classId());
+            @Valid @RequestBody OrderChangeInput request) {
+        return changes.apply(student, id, "TRANSFER", request.classId(), request.reason());
     }
 
     @PostMapping("/{id}/refund")
-    public OrderView refund(
-            @RequestAttribute("studentId") long student, @PathVariable @Positive long id) {
-        return service.refund(student, id);
+    public OrderChangeRequest refund(
+            @RequestAttribute("studentId") long student,
+            @PathVariable @Positive long id,
+            @Valid @RequestBody(required = false) OrderChangeInput request) {
+        return changes.apply(
+                student, id, "REFUND", null, request == null ? null : request.reason());
     }
 }

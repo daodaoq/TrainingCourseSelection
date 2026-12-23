@@ -36,6 +36,9 @@
         <module>xuetu-instructor</module>
         <module>xuetu-resource</module>
         <module>xuetu-attachment</module>
+        <module>xuetu-planning</module>
+        <module>xuetu-warning</module>
+        <module>xuetu-analytics</module>
         <module>xuetu-evaluation</module>
         <module>xuetu-assistant</module>
         <module>xuetu-admin</module>
@@ -44,6 +47,21 @@
     </modules>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-planning</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-warning</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.xuetu</groupId>
+                <artifactId>xuetu-analytics</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>cn.xuetu</groupId>
                 <artifactId>xuetu-resource</artifactId>

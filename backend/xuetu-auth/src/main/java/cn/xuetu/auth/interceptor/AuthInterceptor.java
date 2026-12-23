@@ -74,6 +74,8 @@ public class AuthInterceptor implements HandlerInterceptor {
                 || path.endsWith("/knowledge/documents")
                 || path.endsWith("/reindex")) {
             rateLimiter.check("knowledge-write", subject, 10, Duration.ofMinutes(1));
+        } else if (path.equals("/api/study-plans")) {
+            rateLimiter.check("study-plan-generation", subject, 5, Duration.ofMinutes(1));
         } else if (path.endsWith("/course-resources")) {
             rateLimiter.check("course-resource-upload", subject, 15, Duration.ofMinutes(1));
         } else if (path.contains("/attachments/") || path.endsWith("/attachments/tickets")) {

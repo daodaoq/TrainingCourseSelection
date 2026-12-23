@@ -18,6 +18,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Role assistant and course resource tests failed" }
     node (Join-Path $PSScriptRoot 'attachment-test.mjs') $base
     if ($LASTEXITCODE -ne 0) { throw "Business attachment tests failed" }
+    node (Join-Path $PSScriptRoot 'final-features-test.mjs') $base
+    if ($LASTEXITCODE -ne 0) { throw "Planning, approvals, warnings and analytics tests failed" }
     node (Join-Path $PSScriptRoot 'concurrency-test.mjs') $base
     if ($LASTEXITCODE -ne 0) { throw "Concurrency tests failed" }
 

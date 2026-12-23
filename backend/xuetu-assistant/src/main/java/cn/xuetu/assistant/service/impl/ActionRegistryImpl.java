@@ -8,6 +8,7 @@ import cn.xuetu.catalog.service.CatalogService;
 import cn.xuetu.common.contract.CouponPolicy;
 import cn.xuetu.common.exception.ApiException;
 import cn.xuetu.enrollment.service.EnrollmentService;
+import cn.xuetu.enrollment.service.OrderChangeService;
 import cn.xuetu.evaluation.domain.ReviewRules;
 import cn.xuetu.evaluation.dto.ReviewRequest;
 import cn.xuetu.evaluation.service.ReviewService;
@@ -46,6 +47,7 @@ public class ActionRegistryImpl implements ActionRegistry {
     private final ReviewService reviews;
     private final AuthService auth;
     private final StaffActionRegistry staff;
+    private final OrderChangeService changes;
 
     public ActionRegistryImpl(
             EnrollmentService orders,
@@ -61,7 +63,8 @@ public class ActionRegistryImpl implements ActionRegistry {
             InvoiceService invoices,
             ReviewService reviews,
             AuthService auth,
-            StaffActionRegistry staff) {
+            StaffActionRegistry staff,
+            OrderChangeService changes) {
         this.orders = orders;
         this.learning = learning;
         this.catalog = catalog;
@@ -76,6 +79,7 @@ public class ActionRegistryImpl implements ActionRegistry {
         this.reviews = reviews;
         this.auth = auth;
         this.staff = staff;
+        this.changes = changes;
     }
 
     @Override
@@ -144,16 +148,16 @@ public class ActionRegistryImpl implements ActionRegistry {
                                 .filter(x -> x.id() == target)
                                 .findFirst()
                                 .orElseThrow(() -> ApiException.conflict("目标班级不可转入"));
-                label = "确认转班";
-                description = o.className() + " → " + c.name() + " · " + c.startDate();
+                label = "确认提交转班申请";
+                description = o.className() + " → " + c.name() + " · 等待教务审批";
             }
             case "REFUND" -> {
                 var o = orders.detail(student, id);
                 if (!o.canRefund()) {
                     throw ApiException.conflict("该订单当前不可退费");
                 }
-                label = "确认模拟退费";
-                description = o.courseTitle() + " · " + o.orderNo() + " · ¥" + o.amount();
+                label = "确认提交退费申请";
+                description = o.courseTitle() + " · ¥" + o.amount() + " · 等待教务审批";
             }
             case "PROGRESS" -> {
                 var l =
@@ -267,8 +271,8 @@ public class ActionRegistryImpl implements ActionRegistry {
                                     Boolean.parseBoolean(p[8])));
             case "PAY" -> orders.pay(student, id);
             case "CANCEL" -> orders.cancel(student, id);
-            case "TRANSFER" -> orders.transfer(student, id, target);
-            case "REFUND" -> orders.refund(student, id);
+            case "TRANSFER" -> changes.apply(student, id, "TRANSFER", target, "AI 助手提交申请");
+            case "REFUND" -> changes.apply(student, id, "REFUND", null, "AI 助手提交申请");
             case "PROGRESS" -> learning.updateProgress(student, id, Math.toIntExact(target));
             case "WAITLIST_JOIN" -> waitlist.join(student, id);
             case "WAITLIST_CANCEL" -> waitlist.cancel(student, id);

@@ -1,5 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { dateTime, money } from '../../../shared/api'
 import { Pagination } from '../../../shared/Pagination'
 import { Badge, LoadState, Modal, PageHeader } from '../../../shared/ui'
@@ -12,7 +13,14 @@ export function AdminOrders() {
   const rows = r.data?.items || []
   return (
     <>
-      <PageHeader title="报名订单" />
+      <PageHeader
+        title="报名订单"
+        action={
+          <Link className="button secondary" to="/admin/order-changes">
+            转班退费审批
+          </Link>
+        }
+      />
       <Filter
         value={r.keyword}
         onChange={r.setKeyword}

@@ -63,6 +63,10 @@ export function OrderActivityPage({ admin = false }: { admin?: boolean }) {
           <option value="CANCELLED">取消</option>
           <option value="REFUNDED">退费</option>
           <option value="EXPIRED">超时关闭</option>
+          <option value="CHANGE_REQUESTED">提交变更申请</option>
+          <option value="CHANGE_APPROVED">审批通过</option>
+          <option value="CHANGE_REJECTED">审批驳回</option>
+          <option value="CHANGE_WITHDRAWN">撤回申请</option>
         </select>
         <span className="muted">共 {r.data?.page.total || 0} 条记录</span>
       </div>

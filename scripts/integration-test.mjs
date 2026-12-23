@@ -225,8 +225,8 @@ try {
   await first.get("/courses/page?page=0&size=101", 400);
   const workspace = await first.get("/assistant/workspace");
   check(
-    workspace.status.toolCount === 51 && Array.isArray(workspace.conversations),
-    "assistant workspace aggregate and 51 registered tools",
+    workspace.status.toolCount === 55 && Array.isArray(workspace.conversations),
+    "assistant workspace aggregate and 55 registered tools",
   );
 
   const campaign = await admin.post("/admin/marketing/campaigns", {
@@ -300,7 +300,9 @@ try {
     waiting.status === "WAITING" && waiting.position === 1,
     "full class FIFO waitlist",
   );
-  await first.post(ts(order.id) + "/refund");
+  const refundRequest = await first.post(ts(order.id) + "/refund", { reason: "综合验收模拟退费" });
+  check(refundRequest.status === "PENDING" && (await first.get(ts(order.id))).status === "PAID", "refund awaits approval");
+  await admin.post("/admin/order-changes/" + refundRequest.id + "/review", {decision:"APPROVE", note:"验收通过"});
   check(
     (await first.get("/finance/overview")).summary.totalRefund === 1300,
     "refund ledger",

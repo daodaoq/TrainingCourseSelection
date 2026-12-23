@@ -208,12 +208,12 @@ public class BusinessTools {
         return prepare("生成取消操作", "CANCEL", orderId, 0);
     }
 
-    @Tool(description = "学员明确要求将订单转至指定目标班级时生成转班卡，必须先查看可转班级并核对ID")
+    @Tool(description = "学员明确要求将订单转至指定目标班级时生成转班审批申请确认卡，必须先查看可转班级并核对ID，教务批准后才转班")
     public Object prepareTransfer(long orderId, long targetClassId) {
         return prepare("生成转班操作", "TRANSFER", orderId, targetClassId);
     }
 
-    @Tool(description = "学员明确要求退费时生成模拟全额退费卡，必须有真实已缴费订单数字ID")
+    @Tool(description = "学员明确要求退费时生成模拟全额退费审批申请确认卡，必须有真实已缴费订单数字ID，教务批准后才退费")
     public Object prepareRefund(long orderId) {
         return prepare("生成退费操作", "REFUND", orderId, 0);
     }

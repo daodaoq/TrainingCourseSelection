@@ -48,16 +48,22 @@ $learning=Call-Api GET '/learning' $student
 Assert-That (($learning | Where-Object orderId -eq $created.id).status -eq 'ACTIVE') 'learning record auto-created'
 $transferReply=Call-Api POST '/assistant/chat' $student @{message="帮我将订单 #$($created.id) 转班到班级 #104";history=@()}
 Assert-That ($transferReply.actions[0].type -eq 'TRANSFER') 'natural language transfer tool'
-$transferred=(Call-Api POST '/assistant/confirm' $student @{token=$transferReply.actions[0].token}).result
-Assert-That ($transferred.classId -eq 104) 'transfer updates order'
+$transferRequest=(Call-Api POST '/assistant/confirm' $student @{token=$transferReply.actions[0].token}).result
+Assert-That ($transferRequest.status -eq 'PENDING' -and (Call-Api GET "/orders/$($created.id)" $student).classId -eq 103) 'AI submits transfer request without changing order'
+$null=Call-Api POST "/admin/order-changes/$($transferRequest.id)/review" $admin @{decision='APPROVE';note='验收通过'}
+$transferred=Call-Api GET "/orders/$($created.id)" $student
+Assert-That ($transferred.classId -eq 104) 'approved transfer updates order'
 Assert-That ((Call-Api GET '/classes/103' $student).remaining -eq $before.remaining) 'old seat released'
 Assert-That ((Call-Api GET '/classes/104' $student).remaining -eq ($targetBefore.remaining-1)) 'new seat reserved'
 $learning=Call-Api GET '/learning' $student
 Assert-That (($learning | Where-Object orderId -eq $created.id).classId -eq 104) 'transfer updates learning'
 $refundReply=Call-Api POST '/assistant/chat' $student @{message="帮我退费订单 #$($created.id)";history=@()}
 Assert-That ($refundReply.actions[0].type -eq 'REFUND') 'natural language refund tool'
-$refunded=(Call-Api POST '/assistant/confirm' $student @{token=$refundReply.actions[0].token}).result
-Assert-That ($refunded.status -eq 'REFUNDED') 'simulated refund'
+$refundRequest=(Call-Api POST '/assistant/confirm' $student @{token=$refundReply.actions[0].token}).result
+Assert-That ($refundRequest.status -eq 'PENDING' -and (Call-Api GET "/orders/$($created.id)" $student).status -eq 'PAID') 'AI submits refund request without refunding'
+$null=Call-Api POST "/admin/order-changes/$($refundRequest.id)/review" $admin @{decision='APPROVE';note='验收通过'}
+$refunded=Call-Api GET "/orders/$($created.id)" $student
+Assert-That ($refunded.status -eq 'REFUNDED') 'approved simulated refund'
 Assert-That ((Call-Api GET '/classes/104' $student).remaining -eq $targetBefore.remaining) 'refund restores seat'
 Assert-That (((Call-Api GET '/learning' $student) | Where-Object orderId -eq $created.id).status -eq 'CLOSED') 'refund closes learning record'
 $search=Call-Api POST '/knowledge/search' $student @{query='退费条件以及转班规则';limit=5}

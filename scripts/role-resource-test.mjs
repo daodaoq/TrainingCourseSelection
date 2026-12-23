@@ -36,9 +36,9 @@ await otherStudent.login('student2','Xuetu123!')
 
 const a = '/admin/assistant', t = '/teacher/assistant', s = '/assistant'
 const ar = '/admin/course-resources', tr = '/teacher/course-resources', sr = '/course-resources'
-check((await student.get(s+'/status')).toolCount === 51,'student tool allowlist count')
-check((await teacher.get(t+'/status')).toolCount === 11,'teacher tool allowlist count')
-check((await admin.get(a+'/status')).toolCount === 11,'admin tool allowlist count')
+check((await student.get(s+'/status')).toolCount === 55,'student tool allowlist count')
+check((await teacher.get(t+'/status')).toolCount === 12,'teacher tool allowlist count')
+check((await admin.get(a+'/status')).toolCount === 14,'admin tool allowlist count')
 await student.get(a+'/workspace',403)
 await student.post(t+'/chat',{message:'查看所有班级'},403)
 await teacher.get(a+'/workspace',403)

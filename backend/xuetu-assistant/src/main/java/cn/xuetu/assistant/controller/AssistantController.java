@@ -5,10 +5,12 @@ import cn.xuetu.assistant.dto.ActionConfirmationRequest;
 import cn.xuetu.assistant.dto.ActionConfirmationResult;
 import cn.xuetu.assistant.dto.AssistantChatRequest;
 import cn.xuetu.assistant.dto.AssistantStatus;
+import cn.xuetu.assistant.dto.AssistantToolView;
 import cn.xuetu.assistant.dto.AssistantWorkspace;
 import cn.xuetu.assistant.dto.ChatReply;
 import cn.xuetu.assistant.service.AssistantService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -30,6 +32,11 @@ public class AssistantController {
     @GetMapping("/status")
     public AssistantStatus status(@RequestAttribute("studentId") long accountId) {
         return assistant.status(accountId);
+    }
+
+    @GetMapping("/tools")
+    public List<AssistantToolView> tools(@RequestAttribute("studentId") long account) {
+        return assistant.tools(account);
     }
 
     @GetMapping("/workspace")

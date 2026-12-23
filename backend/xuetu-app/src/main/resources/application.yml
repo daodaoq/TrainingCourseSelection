@@ -53,6 +53,7 @@ spring:
         - classpath:db/auth/account-schema.sql
         - classpath:db/catalog/schema.sql
         - classpath:db/enrollment/schema.sql
+        - classpath:db/enrollment/change-schema.sql
         - classpath:db/learning/schema.sql
         - classpath:db/knowledge/schema.sql
         - classpath:db/support/schema.sql
@@ -71,6 +72,8 @@ spring:
         - classpath:db/evaluation/schema.sql
         - classpath:db/resource/schema.sql
         - classpath:db/attachment/schema.sql
+        - classpath:db/planning/schema.sql
+        - classpath:db/warning/schema.sql
       data-locations:
         - classpath:db/auth/data.sql
         - classpath:db/auth/account-data.sql

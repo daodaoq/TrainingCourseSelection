@@ -47,11 +47,15 @@ public class AssistantFacadeImpl implements AssistantFacade {
         }
 
         Object result = actions.confirm(studentId, request.token());
+        String outcome =
+                result instanceof cn.xuetu.enrollment.entity.OrderChangeRequest
+                        ? "申请已提交，等待教务审批"
+                        : "操作已成功办理";
         boolean historyRecorded = false;
         if (conversationId != null) {
             try {
                 conversations.recordConfirmation(
-                        studentId, conversationId, "✅ 操作已成功办理，你可以在相应业务页面查看结果。");
+                        studentId, conversationId, "✅ " + outcome + "，你可以在相应业务页面查看结果。");
                 historyRecorded = true;
             } catch (RuntimeException exception) {
                 // The domain transaction has succeeded: a history write failure must not imply that
@@ -61,6 +65,6 @@ public class AssistantFacadeImpl implements AssistantFacade {
                         conversationId);
             }
         }
-        return new ActionConfirmationResult("操作已成功办理", result, historyRecorded);
+        return new ActionConfirmationResult(outcome, result, historyRecorded);
     }
 }
